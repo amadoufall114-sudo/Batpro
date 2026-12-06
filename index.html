@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Batpro Sénégal - BTP, Suivi Sécurisé & Dane sa Doole</title>
+  
+  <!-- PWA Meta -->
+  <meta name="theme-color" content="#ea580c">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+            },
+            snGreen: '#00853f',
+            snYellow: '#fdef42',
+            snRed: '#e31b23',
+            waveBlue: '#1dc4ff',
+            omOrange: '#ff7900'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons & Custom CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="h-full text-slate-100 flex flex-col font-sans select-none pb-20 md:pb-0">
+
+  <!-- TOP HEADER -->
+  <header class="bg-slate-800/95 border-b border-slate-700 sticky top-0 z-40 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('recrutement')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/20 font-black text-xl">
+          <i class="fa-solid fa-trowel-bricks"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-1.5 flex-wrap">
+            <h1 class="text-lg font-black tracking-wider text-white">BATPRO</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-snGreen/30 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+              🇸🇳 SÉNÉGAL
+            </span>
+            <span id="userProBadge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              👑 PRO
+            </span>
+            <button type="button" onclick="openConfigModal()" id="cloudStatusBadge" title="Statut de synchronisation Cloud / Local" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600 flex items-center gap-1 cursor-pointer hover:bg-slate-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Mode Local
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 font-medium">BTP, Suivi Sécurisé & Dane sa Doole</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center space-x-1.5">
+        <button onclick="switchTab('recrutement')" id="dtab-recrutement" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-brand-600 text-white">
+          <i class="fa-solid fa-users"></i>
+          <span>Bourse Ouvriers</span>
+        </button>
+        <button onclick="switchTab('candidature')" id="dtab-candidature" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-hard-hat"></i>
+          <span>Candidat</span>
+        </button>
+        <button onclick="switchTab('chantiers')" id="dtab-chantiers" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-building"></i>
+          <span>Suivi Chantiers</span>
+        </button>
+        <button onclick="switchTab('nettoyage')" id="dtab-nettoyage" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-soap text-sky-400"></i>
+          <span>Nettoyage & Services</span>
+        </button>
+        <button onclick="switchTab('client_portal')" id="dtab-client_portal" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          <span>Espace Propriétaire</span>
+        </button>
+        <button onclick="switchTab('ia')" id="dtab-ia" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+          <span>IA & Devis</span>
+        </button>
+        <button onclick="switchTab('contrats')" id="dtab-contrats" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-file-signature text-purple-400"></i>
+          <span>Contrats</span>
+        </button>
+        <button onclick="openProModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-brand-600 text-white shadow-md hover:opacity-90 transition flex items-center gap-1">
+          <i class="fa-solid fa-crown text-yellow-200"></i> Pro
+        </button>
+        <button onclick="openConfigModal()" title="Paramètres" class="px-2.5 py-2 rounded-lg text-xs bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </nav>
+
+      <!-- Quick Action Mobile -->
+      <div class="flex items-center space-x-2 lg:hidden">
+        <button onclick="openProModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-900 flex items-center gap-1 shadow">
+          👑 PRO
+        </button>
+        <button onclick="openConfigModal()" class="w-8 h-8 rounded-lg bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-gear text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE BANNER TICKER -->
+  <div class="bg-gradient-to-r from-emerald-950 via-slate-800 to-emerald-950 border-b border-emerald-500/20 px-4 py-2 text-xs flex items-center justify-between text-emerald-300">
+    <div class="flex items-center space-x-2 overflow-hidden">
+      <span class="flex h-2.5 w-2.5 relative flex-shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      </span>
+      <span class="font-bold uppercase tracking-wider text-[11px] text-emerald-400 flex-shrink-0">Temps Réel :</span>
+      <span id="liveWorkerCount" class="font-medium truncate text-slate-200">8 ouvriers qualifiés sénégalais disponibles immédiatement pour chantiers</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="switchTab('client_portal')" class="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1">
+        <i class="fa-solid fa-lock text-[10px]"></i> Accès Propriétaire
+      </button>
+      <button onclick="switchTab('candidature')" class="ml-1 text-xs font-bold text-amber-400 hover:underline flex-shrink-0">
+        Dispo ? Annoncez-vous &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRE D'ACCÈS RAPIDE HAUTE VISIBILITÉ : POINTAGE, STOCKS, MATÉRIAUX, OUVRIERS -->
+  <div class="bg-slate-900/95 border-b border-slate-800 px-4 py-2 overflow-x-auto no-print">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 text-xs whitespace-nowrap">
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">⚡ Accès Direct :</span>
+      <button onclick="switchTab('recrutement')" class="px-3 py-1.5 rounded-lg bg-brand-600/20 hover:bg-brand-600/40 text-brand-400 border border-brand-500/40 font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-helmet-safety"></i> 👷 Ouvriers (<span id="quickBarWorkersCount">8</span>)
+      </button>
+      <button onclick="quickOpenPointage()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/40 font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-clipboard-user"></i> 📋 Pointage Ouvriers
+      </button>
+      <button onclick="quickOpenStocks()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 border border-emerald-500/40 font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-boxes-stacked"></i> 📦 Stocks & Matériaux
+        <span id="quickStockAlertBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black animate-pulse">0</span>
+      </button>
+      <button onclick="quickOpenDepenses()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/40 font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-coins"></i> 💰 Dépenses Matériaux
+      </button>
+      <button onclick="switchTab('contrats')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 border border-purple-500/40 font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-file-signature"></i> 📄 Contrats (<span id="quickBarContractsCount">1</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 overflow-y-auto">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: BOURSE DES OUVRIERS & DANE SA DOOLE -->
+    <!-- ========================================== -->
+    <section id="view-recrutement" class="tab-view block space-y-6">
+      
+      <!-- Welcome Hero Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-800 via-slate-800 to-brand-950/40 p-5 md:p-7 border border-slate-700/80 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30 mb-3">
+            <i class="fa-solid fa-bolt text-amber-400"></i> Embauche Directe Sans Intermédiaire • Dane sa Doole
+          </span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-white leading-tight">
+            Trouvez un maçon ou artisan disponible <span class="text-brand-500">dans l'heure</span>
+          </h2>
+          <p class="text-slate-300 text-sm md:text-base mt-2">
+            Chefs de chantier et maîtres d'ouvrage : contactez les ouvriers prêts à démarrer aujourd'hui à Dakar, Thiès, Mbour et partout au Sénégal.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs">
+            <span class="bg-slate-700/60 px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200">
+              <i class="fa-solid fa-phone text-emerald-400 mr-1.5"></i> Appel direct
+            </span>
+            <span class="bg-slate-700/60 px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200">
+              <i class="fa-brands fa-whatsapp text-emerald-400 mr-1.5"></i> WhatsApp 1-clic
+            </span>
+            <span class="bg-slate-700/60 px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200">
+              <i class="fa-solid fa-coins text-amber-400 mr-1.5"></i> Tarifs en FCFA clairs
+            </span>
+            <span class="bg-slate-700/60 px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200">
+              <i class="fa-solid fa-money-bill-transfer text-sky-400 mr-1.5"></i> Paie Wave / Orange Money
+            </span>
+          </div>
+        </div>
+        <div class="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 opacity-15 text-8xl text-brand-500 pointer-events-none">
+          <i class="fa-solid fa-person-digging"></i>
+        </div>
+      </div>
+
+      <!-- Filters & Search Section -->
+      <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-3">
+        
+        <!-- Live Search Bar -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="searchWorkerInput" oninput="renderWorkers()" placeholder="Rechercher par nom, spécialité, compétence (ex: parpaing 15, dalle, coffrage, carrelage, ferraillage, crépi)..." class="w-full bg-slate-900 border border-slate-600 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          
+          <!-- Metier Filter -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 text-xs" id="rolePills">
+            <button onclick="filterByRole('all')" class="role-pill active px-3.5 py-2 rounded-lg font-bold bg-brand-600 text-white whitespace-nowrap transition">
+              Tous
+            </button>
+            <button onclick="filterByRole('Maçon')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              🧱 Maçons
+            </button>
+            <button onclick="filterByRole('Chef maçon')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              👷 Chefs maçons
+            </button>
+            <button onclick="filterByRole('Ferrailleur')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              ⛓️ Ferrailleurs
+            </button>
+            <button onclick="filterByRole('Coffreur')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              🪵 Coffreurs
+            </button>
+            <button onclick="filterByRole('Carreleur')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              🟦 Carreleurs
+            </button>
+            <button onclick="filterByRole('Manœuvre')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              💪 Manœuvres
+            </button>
+            <button onclick="filterByRole('Plombier')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              🚰 Plombiers
+            </button>
+            <button onclick="filterByRole('Électricien BTP')" class="role-pill px-3.5 py-2 rounded-lg font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+              ⚡ Électriciens
+            </button>
+          </div>
+
+          <!-- Zone & Toggle Available Only -->
+          <div class="flex items-center gap-2">
+            <select id="filterZone" onchange="renderWorkers()" class="bg-slate-900 border border-slate-600 text-slate-200 text-xs rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <option value="all">📍 Toutes les zones (Sénégal)</option>
+              <option value="Dakar">Dakar Centre / Plateau</option>
+              <option value="Almadies / Ngor / Yoff">Almadies / Ngor / Yoff</option>
+              <option value="Grand Yoff / HLM">Grand Yoff / HLM</option>
+              <option value="Pikine / Guédiawaye">Pikine / Guédiawaye</option>
+              <option value="Rufisque / Bargny">Rufisque / Bargny</option>
+              <option value="Diamniadio / Sebikotane">Diamniadio / Sebikotane</option>
+              <option value="Thiès">Thiès</option>
+              <option value="Mbour / Saly">Mbour / Saly</option>
+              <option value="Saint-Louis">Saint-Louis</option>
+            </select>
+
+            <label class="flex items-center space-x-2 bg-slate-900 px-3 py-2 rounded-lg border border-slate-600 text-xs text-slate-200 cursor-pointer hover:border-emerald-500 transition">
+              <input type="checkbox" id="filterAvailableOnly" onchange="renderWorkers()" checked class="rounded border-slate-600 text-emerald-500 focus:ring-emerald-500 h-4 w-4">
+              <span class="font-bold text-emerald-400">🟢 Dispos</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workers Grid -->
+      <div id="workersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ESPACE OUVRIER / DANE SA DOOLE     -->
+    <!-- ========================================== -->
+    <section id="view-candidature" class="tab-view hidden space-y-6">
+      <div class="max-w-2xl mx-auto space-y-6">
+        
+        <!-- Quick Status Toggle Card -->
+        <div class="bg-gradient-to-b from-slate-800 to-slate-800/90 rounded-2xl p-6 border border-slate-700 shadow-xl">
+          <div class="text-center space-y-2">
+            <span class="text-xs font-bold text-amber-400 uppercase tracking-widest">
+              <i class="fa-solid fa-signal mr-1"></i> Votre Statut Chantier en Direct
+            </span>
+            <h2 class="text-2xl font-black text-white">Êtes-vous disponible aujourd'hui ?</h2>
+            <p class="text-slate-400 text-xs max-w-md mx-auto">
+              Activez le bouton vert quand vous cherchez du travail. Les chefs de chantier verront votre profil en priorité.
+            </p>
+          </div>
+
+          <!-- The Big Interactive Toggle Button -->
+          <div class="mt-6 flex justify-center">
+            <button id="mainStatusToggle" onclick="toggleWorkerAvailability()" class="w-full max-w-sm py-4 px-6 rounded-2xl font-black text-base transition-all duration-300 transform active:scale-95 shadow-xl flex items-center justify-center space-x-3 bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30">
+              <span class="w-4 h-4 rounded-full bg-white animate-ping"></span>
+              <span id="mainStatusText">🟢 JE SUIS DISPONIBLE AUJOURD'HUI</span>
+            </button>
+          </div>
+          <p id="statusNotice" class="text-center text-xs text-emerald-400 mt-3 font-semibold">
+            Visible par les chefs de chantier et recruteurs en ce moment même.
+          </p>
+        </div>
+
+        <!-- Registration & Profile Update Form -->
+        <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-5">
+          <div class="border-b border-slate-700 pb-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-address-card text-brand-500"></i>
+              Créer ou mettre à jour votre fiche ouvrier
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Remplissez ce formulaire pour être contacté directement par WhatsApp et appel.
+            </p>
+          </div>
+
+          <form id="workerForm" onsubmit="handleWorkerSubmit(event)" class="space-y-4 text-sm">
+            
+            <!-- Photo Upload & Preview -->
+            <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/80 flex items-center gap-4">
+              <img id="wAvatarPreview" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150" alt="Avatar" class="w-16 h-16 rounded-xl object-cover border-2 border-brand-500 shadow-md">
+              <div class="flex-1">
+                <span class="block text-xs font-bold text-white mb-1">Photo de profil (Casque / Chantier)</span>
+                <input type="file" id="wAvatarFile" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                <button type="button" onclick="document.getElementById('wAvatarFile').click()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs border border-slate-600 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i> Prendre ou choisir une photo
+                </button>
+                <p class="text-[10px] text-slate-400 mt-1">Prenez un selfie avec votre casque ou choisissez une photo dans votre téléphone.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Prénom et Nom *</label>
+                <input type="text" id="wName" required placeholder="Ex: Modou Fall" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Corps de métier principal *</label>
+                <select id="wRole" required class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                  <option value="Maçon">🧱 Maçon qualifié</option>
+                  <option value="Chef maçon">👷 Chef maçon / Contremaître</option>
+                  <option value="Ferrailleur">⛓️ Ferrailleur (Ferraillage & Dalles)</option>
+                  <option value="Coffreur">🪵 Coffreur bois / banches</option>
+                  <option value="Carreleur">🟦 Carreleur</option>
+                  <option value="Manœuvre">💪 Manœuvre / Aide maçon</option>
+                  <option value="Plâtrier / Staffeur">🏛️ Staffeur / Plâtrier</option>
+                  <option value="Peintre BTP">🎨 Peintre BTP</option>
+                  <option value="Électricien BTP">⚡ Électricien bâtiment</option>
+                  <option value="Plombier">🚰 Plombier sanitaire</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro WhatsApp / Téléphone *</label>
+                <input type="tel" id="wPhone" required placeholder="Ex: 77 123 45 67" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tarif journalier souhaité (FCFA) *</label>
+                <input type="number" id="wRate" required placeholder="Ex: 8000" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Zone / Quartier d'habitation *</label>
+                <select id="wZone" required class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                  <option value="Dakar">Dakar Centre / Médina / Plateau</option>
+                  <option value="Almadies / Ngor / Yoff">Almadies / Ngor / Yoff</option>
+                  <option value="Grand Yoff / HLM">Grand Yoff / HLM / Liberté</option>
+                  <option value="Pikine / Guédiawaye">Pikine / Guédiawaye / Parcelles</option>
+                  <option value="Rufisque / Bargny">Rufisque / Bargny</option>
+                  <option value="Diamniadio / Sebikotane">Diamniadio / Sébikotane</option>
+                  <option value="Thiès">Thiès (Ville & Environs)</option>
+                  <option value="Mbour / Saly">Mbour / Saly / Somone</option>
+                  <option value="Saint-Louis">Saint-Louis</option>
+                  <option value="Autre région">Autre région du Sénégal</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Années d'expérience</label>
+                <input type="number" id="wExp" placeholder="Ex: 7" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Mode de paiement & Équipements -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Moyen de paiement préféré</label>
+                <select id="wPaymentPref" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                  <option value="Wave">🌊 Wave (Direct sur mon numéro)</option>
+                  <option value="Orange Money">🟠 Orange Money</option>
+                  <option value="Espèces">💵 Espèces (Cash à la fin de journée)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Équipements personnels</label>
+                <input type="text" id="wEquip" placeholder="Ex: Casque, Chaussures sécu, Truelle, Niveau" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Compétences et points forts</label>
+              <textarea id="wDesc" rows="3" placeholder="Ex: Spécialiste élévation parpaing 15 et 20, coulage de dalles rapides, lecture de plans, ponctuel et sérieux." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white transition shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check"></i>
+              Enregistrer ma fiche & Activer ma disponibilité
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: SUIVI & GESTION DES CHANTIERS      -->
+    <!-- ========================================== -->
+    <section id="view-chantiers" class="tab-view hidden space-y-6">
+      
+      <!-- Header Actions -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-trowel text-brand-500"></i> Vos Chantiers, Pointage & Stocks Matériaux
+          </h2>
+          <p class="text-xs text-slate-400">Accédez directement au pointage ouvriers, à l'inventaire des matériaux en stock et aux dépenses de chaque chantier.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="switchTab('client_portal')" class="px-3.5 py-2.5 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i> Vue Propriétaire
+          </button>
+          <button onclick="openNewChantierModal()" class="px-4 py-2.5 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white text-xs transition shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Nouveau Chantier
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLEAU DE BORD FLASH HAUTE VISIBILITÉ : POINTAGE, OUVRIERS & STOCKS MATÉRIAUX -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-gradient-to-br from-slate-800 to-brand-950/30 p-4 rounded-2xl border border-brand-500/40 shadow-lg flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-brand-400">👷 Pointage & Ouvriers</span>
+            <span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center"><i class="fa-solid fa-clipboard-user"></i></span>
+          </div>
+          <div>
+            <div id="dashTotalWorkersPointage" class="text-2xl font-black text-white">-- Ouvriers</div>
+            <div id="dashTotalDaysPointed" class="text-[11px] text-slate-300 mt-0.5">-- jours pointés sur chantiers</div>
+          </div>
+          <button onclick="quickOpenPointage()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-bolt"></i> Ouvrir le Pointage Direct
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-800 to-emerald-950/30 p-4 rounded-2xl border border-emerald-500/40 shadow-lg flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-400">📦 Stocks & Matériaux</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></span>
+          </div>
+          <div>
+            <div id="dashTotalStockValue" class="text-2xl font-black text-white">-- FCFA</div>
+            <div id="dashStockAlertsText" class="text-[11px] text-emerald-300 mt-0.5">-- alertes en cours</div>
+          </div>
+          <button onclick="quickOpenStocks()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-warehouse"></i> Gérer Stocks & Matériaux
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-800 to-amber-950/30 p-4 rounded-2xl border border-amber-500/40 shadow-lg flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-amber-400">💰 Achats Matériaux</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-coins"></i></span>
+          </div>
+          <div>
+            <div id="dashTotalSpent" class="text-2xl font-black text-white">-- FCFA</div>
+            <div id="dashBudgetRemaining" class="text-[11px] text-slate-300 mt-0.5">Sur -- FCFA de budget</div>
+          </div>
+          <button onclick="quickOpenDepenses()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-cart-plus"></i> Ajouter Achat Matériau
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-800 to-purple-950/30 p-4 rounded-2xl border border-purple-500/40 shadow-lg flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-purple-400">📄 Contrats Tâcherons</span>
+            <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></span>
+          </div>
+          <div>
+            <div id="dashTotalContracts" class="text-2xl font-black text-white">-- Contrats</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Accords imprimables & WhatsApp</div>
+          </div>
+          <button onclick="switchTab('contrats')" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-pen-nib"></i> Rédiger / Voir Contrats
+          </button>
+        </div>
+      </div>
+
+      <!-- APERÇU VISIBLE DES MATÉRIAUX EN STOCK (TOUS CHANTIERS) -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-cubes-stacked text-emerald-400"></i> État Direct des Matériaux en Stock sur vos Chantiers
+          </h3>
+          <button onclick="quickOpenStocks()" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+            Enregistrer une livraison ou sortie &rarr;
+          </button>
+        </div>
+        <div id="globalStocksSummaryStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <!-- Rendered dynamically by updateGlobalFlashStats() -->
+        </div>
+      </div>
+
+      <!-- Chantiers Grid -->
+      <div id="chantiersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: NETTOYAGE FIN DE CHANTIER, CANAPÉ, VOITURE, TAPIS -->
+    <!-- ======================================================== -->
+    <section id="view-nettoyage" class="tab-view hidden space-y-6">
+      
+      <!-- Banner Nettoyage -->
+      <div class="rounded-2xl bg-gradient-to-r from-sky-900/60 via-slate-800 to-indigo-950/50 p-5 md:p-7 border border-sky-500/30 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30 mb-3">
+            <i class="fa-solid fa-sparkles text-amber-400"></i> Batpro Nettoyage Pro • À Domicile & Chantier
+          </span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-white leading-tight">
+            Nettoyage Fin de Chantier, <span class="text-sky-400">Canapés, Voitures & Tapis</span>
+          </h2>
+          <p class="text-slate-300 text-sm mt-2">
+            Après les travaux de maçonnerie et peinture, ou pour l'entretien de votre maison : réservez une équipe de pros équipée d'injecteurs-extracteurs vapeur à Dakar, Thiès et Mbour.
+          </p>
+        </div>
+        <div class="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 opacity-15 text-8xl text-sky-400 pointer-events-none">
+          <i class="fa-solid fa-soap"></i>
+        </div>
+      </div>
+
+      <!-- 4 Service Pillars Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Service 1: Fin de Chantier -->
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-broom"></i>
+            </div>
+            <h3 class="font-extrabold text-white text-base">Fin de Chantier</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Décapage mono-brosse des sols carrelés, résidus de ciment et colle, lavage vitres sans rayures, dépoussiérage staff/plâtre.
+            </p>
+            <div class="text-[11px] text-amber-400 font-bold bg-slate-900/60 p-2 rounded-lg border border-slate-700">
+              Dès 18 000 F (Studio) • 25 000 F (Appart.)
+            </div>
+          </div>
+          <button onclick="selectCleaningService('Fin de Chantier')" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-brand-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+            Calculer & Réserver &rarr;
+          </button>
+        </div>
+
+        <!-- Service 2: Canapés & Salons -->
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-couch"></i>
+            </div>
+            <h3 class="font-extrabold text-white text-base">Canapés & Salons</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Shampouinage injection-extraction vapeur haute température. Enlèvement des taches, acariens et odeurs sur velours, tissu ou cuir.
+            </p>
+            <div class="text-[11px] text-amber-400 font-bold bg-slate-900/60 p-2 rounded-lg border border-slate-700">
+              Fauteuil : 3 500 • Salon 5 pl. : 15 000 FCFA
+            </div>
+          </div>
+          <button onclick="selectCleaningService('Canapés & Salons')" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-sky-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+            Calculer & Réserver &rarr;
+          </button>
+        </div>
+
+        <!-- Service 3: Voitures / Pressing Auto -->
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-car-side"></i>
+            </div>
+            <h3 class="font-extrabold text-white text-base">Pressing Voitures</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Lavage complet à domicile : sièges tissus/cuir shampouinés, moquettes, ciel de toit, coffre et carrosserie éclatante.
+            </p>
+            <div class="text-[11px] text-amber-400 font-bold bg-slate-900/60 p-2 rounded-lg border border-slate-700">
+              Citadine : 7 000 • Berline : 8 000 • 4x4 : 12 000 F
+            </div>
+          </div>
+          <button onclick="selectCleaningService('Pressing Auto')" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-emerald-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+            Calculer & Réserver &rarr;
+          </button>
+        </div>
+
+        <!-- Service 4: Tapis & Moquettes -->
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-rug"></i>
+            </div>
+            <h3 class="font-extrabold text-white text-base">Tapis & Moquettes</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Dépoussiérage anti-sable du Sahel, lavage antibactérien haute pression et séchage rapide à domicile.
+            </p>
+            <div class="text-[11px] text-amber-400 font-bold bg-slate-900/60 p-2 rounded-lg border border-slate-700">
+              Petit : 2 000 • Grand salon : 3 500 FCFA
+            </div>
+          </div>
+          <button onclick="selectCleaningService('Tapis & Moquettes')" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-indigo-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+            Calculer & Réserver &rarr;
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Interactive Calculator & Booking Form -->
+      <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 shadow-2xl max-w-3xl mx-auto space-y-6">
+        
+        <div class="border-b border-slate-700 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-amber-400"></i>
+              Devis Express & Réservation Immédiate
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Configurez vos prestations en quelques clics et obtenez le montant exact en FCFA.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 w-fit">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Équipes Disponibles Aujourd'hui
+          </span>
+        </div>
+
+        <form id="cleaningBookingForm" onsubmit="handleCleaningSubmit(event)" class="space-y-5 text-xs">
+          
+          <!-- Category and Sub-formula selection -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-200 mb-1.5 flex items-center justify-between">
+                <span>1. Prestation principale *</span>
+                <span class="text-[10px] text-amber-400 font-normal">Catégorie</span>
+              </label>
+              <select id="cleanCategorySelect" onchange="onCleaningCategoryChange()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-3 text-white font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="fin_chantier">🏗️ Nettoyage Complet Fin de Chantier</option>
+                <option value="salons_canapes">🛋️ Canapés, Salons, Fauteuils & Matelas</option>
+                <option value="pressing_auto">🚗 Pressing Automobile à Domicile</option>
+                <option value="tapis_moquettes">🧶 Lavage Tapis & Moquettes</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-200 mb-1.5 flex items-center justify-between">
+                <span>2. Formule & Détail du bien *</span>
+                <span class="text-[10px] text-sky-400 font-normal">Tarif unitaire</span>
+              </label>
+              <select id="cleanFormulaSelect" onchange="calcCleaningEstimate()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-3 text-white font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <!-- Dynamically populated by JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Quantity selector -->
+          <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="block font-bold text-white text-xs">Nombre d'éléments ou unités à nettoyer :</span>
+              <p class="text-[11px] text-slate-400">Ex: 1 appartement, 2 véhicules, 3 tapis, 2 salons...</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="adjustCleanQty(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black transition flex items-center justify-center active:scale-95">
+                <i class="fa-solid fa-minus text-xs"></i>
+              </button>
+              <input type="number" id="cleanQtyInput" value="1" min="1" max="20" readonly class="w-14 bg-slate-900 border border-slate-600 rounded-xl py-2 text-center text-white font-extrabold text-sm focus:outline-none">
+              <button type="button" onclick="adjustCleanQty(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black transition flex items-center justify-center active:scale-95">
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Extra add-ons (Checkboxes) -->
+          <div class="space-y-2">
+            <label class="block font-bold text-slate-200">3. Options & prestations complémentaires (optionnel) :</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-slate-500 cursor-pointer transition">
+                <input type="checkbox" id="optVitres" onchange="calcCleaningEstimate()" class="mt-0.5 rounded text-sky-500 focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-bold text-white block text-xs">🪟 Baies vitrées & balcons</span>
+                  <span class="text-[10px] text-slate-400">Nettoyage vitres recto-verso sans traces (+5 000 FCFA)</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-slate-500 cursor-pointer transition">
+                <input type="checkbox" id="optParfum" onchange="calcCleaningEstimate()" class="mt-0.5 rounded text-sky-500 focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-bold text-white block text-xs">💨 Anti-acariens & Parfum Thiouraye</span>
+                  <span class="text-[10px] text-slate-400">Désodorisation vapeur parfumée longue durée (+2 000 FCFA)</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-slate-500 cursor-pointer transition">
+                <input type="checkbox" id="optGravats" onchange="calcCleaningEstimate()" class="mt-0.5 rounded text-sky-500 focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-bold text-white block text-xs">🚛 Évacuation gravats chantier</span>
+                  <span class="text-[10px] text-slate-400">Enlèvement et mise en décharge autorisée (+10 000 FCFA)</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-slate-500 cursor-pointer transition">
+                <input type="checkbox" id="optExpress" onchange="calcCleaningEstimate()" class="mt-0.5 rounded text-sky-500 focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-bold text-white block text-xs">⚡ Intervention Express d'Urgence</span>
+                  <span class="text-[10px] text-slate-400">Arrivée de l'équipe sous 3 heures (+3 000 FCFA)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Client details -->
+          <div class="space-y-3 pt-2 border-t border-slate-700/80">
+            <span class="block font-bold text-slate-200">4. Vos Coordonnées & Lieu d'intervention :</span>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Votre Nom complet *</label>
+                <input type="text" id="cleanClientName" required placeholder="Ex: Mme Aïssatou Ba" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Numéro WhatsApp / Téléphone *</label>
+                <input type="tel" id="cleanClientPhone" required placeholder="Ex: 77 987 65 43" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Quartier & Ville *</label>
+                <input type="text" id="cleanClientLocation" required placeholder="Ex: Almadies, Dakar" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white focus:ring-2 focus:ring-sky-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Date d'intervention souhaitée *</label>
+                <input type="date" id="cleanDate" required class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Créneau horaire préféré *</label>
+                <select id="cleanTimeSlot" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white focus:ring-2 focus:ring-sky-500">
+                  <option value="matin">🌅 Matinée (08h00 - 12h30)</option>
+                  <option value="apres_midi">☀️ Après-midi (13h30 - 18h00)</option>
+                  <option value="soiree">🌙 Soirée (18h00 - 20h30)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">Précisions supplémentaires (adresse, étage, consignes particulières)</label>
+              <input type="text" id="cleanNotes" placeholder="Ex: Porte bleue en face de la pharmacie, 2e étage sans ascenseur, etc." class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+            </div>
+          </div>
+
+          <!-- Detailed Estimate Box & Actions -->
+          <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/40 p-5 rounded-2xl border border-sky-500/30 shadow-xl space-y-4">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-xs text-slate-400 block font-medium">Récapitulatif Devis Express Chiffré :</span>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span id="cleanEstimateCost" class="text-2xl font-black text-emerald-400">25 000 FCFA</span>
+                  <span class="text-[11px] text-slate-400 font-semibold" id="cleanEstimateBreakdown">Formule de base (x1)</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-slate-400 sm:text-right space-y-0.5">
+                <p><i class="fa-solid fa-shield-check text-emerald-400 mr-1"></i> Équipement & produits professionnels fournis</p>
+                <p><i class="fa-solid fa-hand-holding-dollar text-sky-400 mr-1"></i> Paiement après intervention (Wave / OM / Cash)</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button type="submit" class="w-full py-3.5 px-4 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 text-xs">
+                <i class="fa-brands fa-whatsapp text-base"></i> Réserver Immédiatement sur WhatsApp
+              </button>
+
+              <button type="button" onclick="openCleanDevisModal()" class="w-full py-3.5 px-4 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-white border border-sky-500/40 transition flex items-center justify-center gap-2 text-xs shadow-md">
+                <i class="fa-solid fa-file-invoice text-sm"></i> Voir / Imprimer le Devis Proforma (PDF)
+              </button>
+            </div>
+
+          </div>
+
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 5: ESPACE CLIENT / PROPRIÉTAIRE DU CHANTIER SÉCURISÉ -->
+    <!-- ======================================================== -->
+    <section id="view-client_portal" class="tab-view hidden space-y-6">
+      
+      <!-- Login Box if not authenticated -->
+      <div id="ownerLoginBox" class="max-w-md mx-auto bg-slate-800 p-6 rounded-3xl border border-slate-700 shadow-2xl space-y-5 my-8">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto shadow-inner">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="text-xl font-black text-white">Espace Propriétaire Certifié</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Propriétaire ou membre de la diaspora : entrez le <strong>Code d'accès sécurisé</strong> fourni par votre chef de chantier pour suivre l'avancement et les photos en direct.
+          </p>
+        </div>
+
+        <form onsubmit="handleOwnerLogin(event)" class="space-y-4 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Code Secret de Suivi Chantier</label>
+            <input type="text" id="ownerAccessCodeInput" required placeholder="Ex: ALMADIES-7782" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-3 text-white text-center font-mono font-bold tracking-widest text-sm uppercase focus:ring-2 focus:ring-emerald-500">
+          </div>
+
+          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-[11px] text-slate-400 space-y-1">
+            <span class="font-bold text-amber-400">💡 Codes démo pour tester :</span>
+            <p>• Code 1 : <code class="text-emerald-400 font-bold">ALMADIES-7782</code> (Villa Almadies 2)</p>
+            <p>• Code 2 : <code class="text-emerald-400 font-bold">LIBERTE-9921</code> (Immeuble Liberté 6)</p>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-lock-open"></i> Accéder à Mon Chantier en Direct
+          </button>
+        </form>
+      </div>
+
+      <!-- Owner Dashboard View (When Logged in) -->
+      <div id="ownerDashboardView" class="hidden space-y-6">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-800 to-slate-800 p-5 md:p-6 rounded-3xl border border-emerald-500/30 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                <i class="fa-solid fa-shield-check"></i> SUIVI SÉCURISÉ EN DIRECT
+              </span>
+              <span id="opZone" class="text-[10px] font-bold text-slate-400"></span>
+            </div>
+            <h2 id="opTitle" class="text-2xl font-black text-white mt-1"></h2>
+            <p class="text-xs text-slate-300">Bienvenue, <span id="opClient" class="font-bold text-white"></span></p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="handleOwnerContactWhatsapp()" class="px-4 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs shadow-lg flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i> Écrire au Conducteur
+            </button>
+            <button onclick="handleOwnerLogout()" class="px-3.5 py-2.5 rounded-xl font-semibold bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> Quitter
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress & Financial Highlights -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-800 p-5 rounded-2xl border border-slate-700 text-xs shadow-xl">
+          <div>
+            <span class="text-slate-400 block text-[10px]">Étape certifiée</span>
+            <span id="opStep" class="font-black text-white text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Avancement certifié</span>
+            <span id="opProgress" class="font-black text-emerald-400 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Budget alloué projet</span>
+            <span id="opBudget" class="font-bold text-slate-200 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Dépenses justifiées</span>
+            <span id="opSpent" class="font-bold text-amber-400 text-sm"></span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">Jauge de réalisation :</span>
+            <span id="opProgressLabel" class="text-emerald-400"></span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden">
+            <div id="opProgressBar" class="bg-gradient-to-r from-brand-600 to-emerald-500 h-3 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- Certified Stocks & Materials on Site -->
+        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-white text-sm flex items-center gap-2">
+              <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+              Matériaux & Stocks Présents sur votre Chantier
+            </h3>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <i class="fa-solid fa-shield-check mr-1"></i> Certifié sur site
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Consultez en temps réel les matériaux réceptionnés, consommés et le stock physique restant sur votre propriété.
+          </p>
+
+          <div id="opStocksGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Certified Photos & Logs -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Certified Photos Feed -->
+          <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+            <h3 class="font-black text-white text-sm flex items-center gap-2">
+              <i class="fa-solid fa-camera text-brand-500"></i>
+              Galerie Photos Certifiées du Chantier
+            </h3>
+            <div id="opPhotosGrid" class="grid grid-cols-2 gap-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Chronological Work Log -->
+          <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+            <h3 class="font-black text-white text-sm flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-list text-sky-400"></i>
+              Journal Quotidien des Travaux
+            </h3>
+            <div id="opLogsList" class="space-y-3 text-xs max-h-96 overflow-y-auto pr-1">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 6: ASSISTANT IA & CALCUL DE DEVIS      -->
+    <!-- ========================================== -->
+    <section id="view-ia" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Smart Materials Calculator -->
+        <div class="lg:col-span-6 bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl space-y-5">
+          <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">
+                ⚡ Moteur BTP Sénégal
+              </span>
+              <h3 class="text-lg font-black text-white mt-1.5 flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-amber-400"></i>
+                Calculateur de Matériaux
+              </h3>
+            </div>
+            <button onclick="openDevisModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30">
+              <i class="fa-solid fa-file-invoice"></i> Devis Officiel
+            </button>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">Type d'ouvrage à réaliser</label>
+              <select id="calcType" onchange="updateCalcFields()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="cloture">🏰 Clôture complète de terrain (Murs + Poteaux raidisseurs + Semelles)</option>
+                <option value="mur15">🧱 Mur en parpaings de 15 cm (Élévation standard)</option>
+                <option value="mur20">🧱 Mur en parpaings de 20 cm (Mur porteur / Clôture lourde)</option>
+                <option value="dalle">🏗️ Dalle béton armé (Épaisseur 12 à 15 cm)</option>
+                <option value="crepissage">✨ Crépissage / Enduit des murs (2 faces)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3" id="calcDimensionInputs">
+              <div>
+                <label id="lblDim1" class="block font-semibold text-slate-300 mb-1">Périmètre total clôture (mètres)</label>
+                <input type="number" id="calcDim1" value="50" step="0.5" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+              </div>
+              <div>
+                <label id="lblDim2" class="block font-semibold text-slate-300 mb-1">Hauteur de clôture (mètres)</label>
+                <input type="number" id="calcDim2" value="2.2" step="0.1" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="calculateMaterials()" class="flex-1 py-3 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white transition flex items-center justify-center gap-2 shadow-lg shadow-brand-600/30">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Calculer les Matériaux
+              </button>
+              <button onclick="openDevisModal()" title="Générer devis complet" class="py-3 px-4 rounded-xl font-bold bg-slate-700 hover:bg-slate-600 text-amber-400 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Devis
+              </button>
+            </div>
+
+            <!-- Results Card -->
+            <div id="calcResults" class="bg-slate-900/90 rounded-xl p-4 border border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-clipboard-check"></i> Estimation des matériaux requis :
+                </h4>
+                <span class="text-[10px] text-slate-400">Prix marché Dakar/Thiès</span>
+              </div>
+              <div id="calcList" class="grid grid-cols-2 gap-2 text-xs">
+                <!-- Rendered by JS -->
+              </div>
+              <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-xs">
+                <span class="text-slate-400">Total estimatif matériaux :</span>
+                <span id="calcTotalCost" class="text-emerald-400 font-black text-sm">-- FCFA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: AI Chatbot / Voice Assistant (Gemini) -->
+        <div class="lg:col-span-6 bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl flex flex-col h-[540px]">
+          <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-brand-600 flex items-center justify-center text-white shadow-md">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                  Assistant IA Chantier (Gemini)
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </h3>
+                <p class="text-[11px] text-slate-400">Posez vos questions techniques ou dictez vos dépenses</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openScanModal()" title="Scanner une facture ou un reçu" class="text-xs text-amber-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700/80 border border-slate-600 flex items-center gap-1">
+                <i class="fa-solid fa-camera"></i> Scan Reçu
+              </button>
+              <button onclick="openConfigModal()" title="Paramétrer la clé Gemini" class="text-xs text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700/80 border border-slate-600">
+                <i class="fa-solid fa-key text-amber-400"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Messages Area -->
+          <div id="aiChatBox" class="flex-1 overflow-y-auto py-3 space-y-3 pr-1 text-xs">
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-brand-600 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">
+                IA
+              </div>
+              <div class="bg-slate-700/80 rounded-2xl rounded-tl-none p-3 text-slate-200 max-w-[85%] border border-slate-600/50">
+                <p class="font-bold text-amber-400 mb-1">Salam aleykoum ! 🇸🇳</p>
+                Je suis votre ingénieur BTP Batpro. Posez-moi vos questions de dosage (ciment, fer, béton), calcul de devis, ou cliquez sur le micro pour me parler directement !
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice / Text Input Box -->
+          <div class="pt-3 border-t border-slate-700 space-y-2">
+            <div class="flex items-center gap-2">
+              <button id="voiceBtn" onclick="toggleVoiceInput()" class="w-11 h-11 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center transition flex-shrink-0 relative" title="Parler au micro (Vocal)">
+                <i class="fa-solid fa-microphone text-base text-amber-400"></i>
+              </button>
+              <input type="text" id="aiInput" onkeydown="if(event.key==='Enter') sendAiMessage()" placeholder="Ex: Combien de ciment pour couler 30m² de dalle ?" class="flex-1 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-xs text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <button onclick="sendAiMessage()" class="w-11 h-11 rounded-xl bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center transition flex-shrink-0 shadow-lg shadow-brand-600/30">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </div>
+            <div class="flex justify-between items-center text-[10px] text-slate-400 px-1">
+              <span id="voiceStatus"><i class="fa-solid fa-comment-dots mr-1"></i> Micro prêt (français / wolof)</span>
+              <span>Google Gemini 2.5 / 3.8 Flash</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION CONTRATS & ACCORDS DE TÂCHERONNAGE                   -->
+    <!-- ============================================================ -->
+    <section id="view-contrats" class="tab-view hidden p-4 pb-24 lg:pb-6 max-w-5xl mx-auto">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-purple-900/60 to-indigo-900/60 rounded-2xl p-5 mb-5 border border-purple-700/40">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-xl bg-purple-600/40 flex items-center justify-center">
+            <i class="fa-solid fa-file-signature text-purple-300 text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-white">Contrats & Accords BTP</h2>
+            <p class="text-purple-300 text-xs">Générez des contrats officiels de tâcheronnage</p>
+          </div>
+        </div>
+        <p class="text-slate-300 text-xs mt-1">Protégez vos chantiers avec des accords clairs entre toutes les parties — imprimables et partageables sur WhatsApp.</p>
+      </div>
+
+      <!-- Type de contrat -->
+      <div class="mb-5">
+        <h3 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2"><i class="fa-solid fa-layer-group text-purple-400"></i> Choisir le type de contrat</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="selectContractType('tacheronage')" id="ctype-tacheronage"
+            class="contract-type-btn border-2 border-purple-500 bg-purple-900/30 rounded-xl p-4 text-left hover:bg-purple-900/60 transition">
+            <div class="text-2xl mb-2">🏗️</div>
+            <div class="text-sm font-bold text-white">Accord de Tâcheronnage</div>
+            <div class="text-xs text-purple-300 mt-1">Forfait global par tâche</div>
+          </button>
+          <button onclick="selectContractType('journalier')" id="ctype-journalier"
+            class="contract-type-btn border-2 border-slate-600 bg-slate-800/30 rounded-xl p-4 text-left hover:bg-slate-700/50 transition">
+            <div class="text-2xl mb-2">📅</div>
+            <div class="text-sm font-bold text-white">Contrat Journalier</div>
+            <div class="text-xs text-slate-400 mt-1">Journalier avec avances</div>
+          </button>
+          <button onclick="selectContractType('client_entrepreneur')" id="ctype-client_entrepreneur"
+            class="contract-type-btn border-2 border-slate-600 bg-slate-800/30 rounded-xl p-4 text-left hover:bg-slate-700/50 transition">
+            <div class="text-2xl mb-2">🤝</div>
+            <div class="text-sm font-bold text-white">Accord Client-Entrepreneur</div>
+            <div class="text-xs text-slate-400 mt-1">Propriétaire ↔ Chef de chantier</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulaire contrat -->
+      <form id="contractForm" onsubmit="generateContract(event)" class="bg-slate-800/50 rounded-2xl p-5 border border-slate-700 mb-5">
+        <h3 class="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-purple-400"></i> <span id="contractFormTitle">Accord de Tâcheronnage</span></h3>
+
+        <!-- Chantier lié -->
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Chantier concerné (optionnel)</label>
+          <select id="contractChantier" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+            <option value="">— Aucun chantier sélectionné —</option>
+          </select>
+        </div>
+
+        <!-- Objet du contrat -->
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Objet des travaux <span class="text-red-400">*</span></label>
+          <textarea id="contractObjet" rows="2" required placeholder="Ex: Maçonnerie briques RDC + élévation murs, pose dalle…"
+            class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Parties -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div class="bg-slate-700/50 rounded-xl p-3 border border-slate-600">
+            <div class="text-xs font-bold text-purple-300 mb-2 flex items-center gap-1"><i class="fa-solid fa-hard-hat"></i> <span id="party1Label">Chef de Chantier / Donneur d'Ordre</span></div>
+            <input id="contractParty1Name" type="text" required placeholder="Nom complet" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white mb-2 focus:ring-2 focus:ring-purple-500 outline-none">
+            <input id="contractParty1Tel" type="tel" placeholder="Téléphone (ex: 77 123 45 67)" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+          <div class="bg-slate-700/50 rounded-xl p-3 border border-slate-600">
+            <div class="text-xs font-bold text-sky-300 mb-2 flex items-center gap-1"><i class="fa-solid fa-person-digging"></i> <span id="party2Label">Artisan / Tâcheron</span></div>
+            <input id="contractParty2Name" type="text" required placeholder="Nom complet" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white mb-2 focus:ring-2 focus:ring-purple-500 outline-none">
+            <input id="contractParty2Tel" type="tel" placeholder="Téléphone (ex: 78 987 65 43)" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white mb-2 focus:ring-2 focus:ring-purple-500 outline-none">
+            <input id="contractParty2Zone" type="text" placeholder="Zone / Quartier (ex: Pikine, Thiès)" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Montant & Acompte -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1" id="montantLabel">Montant forfait total (FCFA) <span class="text-red-400">*</span></label>
+            <input id="contractMontant" type="number" min="0" required placeholder="Ex: 450000" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Acompte à la signature (FCFA)</label>
+            <input id="contractAcompte" type="number" min="0" placeholder="Ex: 150000" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Délais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Date de début</label>
+            <input id="contractDateDebut" type="date" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Date de fin estimée</label>
+            <input id="contractDateFin" type="date" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Pénalités & Garantie -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Pénalité de retard</label>
+            <select id="contractPenalite" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+              <option value="aucune">Aucune pénalité</option>
+              <option value="2pct">2% du montant par semaine</option>
+              <option value="5pct">5% du montant par semaine</option>
+              <option value="5000fcfa">5 000 FCFA par jour de retard</option>
+              <option value="10000fcfa">10 000 FCFA par jour de retard</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Garantie malfaçons</label>
+            <select id="contractGarantie" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none">
+              <option value="1mois">1 mois après réception</option>
+              <option value="3mois">3 mois après réception</option>
+              <option value="6mois" selected>6 mois après réception</option>
+              <option value="1an">1 an après réception</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Phasage paiements -->
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1"><i class="fa-solid fa-list-check text-purple-400"></i> Tableau des paiements par phase</label>
+          <div class="space-y-2" id="contractPhasesContainer">
+            <div class="flex gap-2 items-center">
+              <input type="text" placeholder="Phase 1 (ex: Fondations)" class="contract-phase-name flex-1 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <input type="number" placeholder="Montant FCFA" class="contract-phase-amount w-36 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <button type="button" onclick="this.closest('.flex').remove()" class="text-red-400 hover:text-red-300 px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex gap-2 items-center">
+              <input type="text" placeholder="Phase 2 (ex: Élévation murs)" class="contract-phase-name flex-1 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <input type="number" placeholder="Montant FCFA" class="contract-phase-amount w-36 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <button type="button" onclick="this.closest('.flex').remove()" class="text-red-400 hover:text-red-300 px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex gap-2 items-center">
+              <input type="text" placeholder="Solde final (ex: Réception travaux)" class="contract-phase-name flex-1 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <input type="number" placeholder="Montant FCFA" class="contract-phase-amount w-36 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:ring-2 focus:ring-purple-500">
+              <button type="button" onclick="this.closest('.flex').remove()" class="text-red-400 hover:text-red-300 px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+          <button type="button" onclick="addContractPhase()" class="mt-2 text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-semibold">
+            <i class="fa-solid fa-plus"></i> Ajouter une phase
+          </button>
+        </div>
+
+        <!-- Clauses spéciales -->
+        <div class="mb-5">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Clauses spéciales / Observations</label>
+          <textarea id="contractClauses" rows="2" placeholder="Ex: Matériaux fournis par le propriétaire. Ouvriers logés sur site…"
+            class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-purple-500 outline-none resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:opacity-90 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Générer le Contrat Officiel
+        </button>
+      </form>
+
+      <!-- Contrats enregistrés -->
+      <div id="contractsListSection">
+        <h3 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-folder-open text-purple-400"></i> Mes Contrats Enregistrés
+          <span id="contractsCount" class="text-xs font-normal text-slate-400">(0)</span>
+        </h3>
+        <div id="contractsList" class="space-y-3">
+          <div class="text-center py-8 text-slate-500 text-sm">
+            <i class="fa-solid fa-file-circle-plus text-3xl mb-2 opacity-40"></i>
+            <p>Aucun contrat enregistré</p>
+            <p class="text-xs mt-1">Générez votre premier contrat ci-dessus</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- BOTTOM NAVIGATION FOR MOBILE DEVICES       -->
+  <!-- ========================================== -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800 z-50 backdrop-blur px-2 py-1.5 flex justify-around">
+    <button onclick="switchTab('recrutement')" id="mtab-recrutement" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-brand-500">
+      <i class="fa-solid fa-users text-base"></i>
+      <span class="text-[9px] font-bold mt-0.5">Ouvriers</span>
+    </button>
+    <button onclick="switchTab('chantiers')" id="mtab-chantiers" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-slate-400">
+      <i class="fa-solid fa-building text-base"></i>
+      <span class="text-[9px] font-medium mt-0.5">Chantiers</span>
+    </button>
+    <button onclick="switchTab('nettoyage')" id="mtab-nettoyage" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-slate-400">
+      <i class="fa-solid fa-soap text-base text-sky-400"></i>
+      <span class="text-[9px] font-medium mt-0.5">Nettoyage</span>
+    </button>
+    <button onclick="switchTab('client_portal')" id="mtab-client_portal" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-slate-400">
+      <i class="fa-solid fa-shield-halved text-base text-emerald-400"></i>
+      <span class="text-[9px] font-medium mt-0.5">Proprio</span>
+    </button>
+    <button onclick="switchTab('ia')" id="mtab-ia" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-slate-400">
+      <i class="fa-solid fa-wand-magic-sparkles text-base text-amber-400"></i>
+      <span class="text-[9px] font-medium mt-0.5">IA</span>
+    </button>
+    <button onclick="switchTab('contrats')" id="mtab-contrats" class="mobile-nav-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-slate-400">
+      <i class="fa-solid fa-file-signature text-base text-purple-400"></i>
+      <span class="text-[9px] font-medium mt-0.5">Contrats</span>
+    </button>
+  </nav>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DÉTAIL COMPLET DU CHANTIER (POINTAGE / DÉPENSES)  -->
+  <!-- ======================================================== -->
+  <div id="chantierDetailModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 md:p-6 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-800 rounded-3xl max-w-4xl w-full p-5 md:p-7 border border-slate-700 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+      
+      <!-- Header -->
+      <div class="flex items-start justify-between border-b border-slate-700 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="cdZoneBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30"></span>
+            <span id="cdStepBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"></span>
+          </div>
+          <h2 id="cdTitle" class="text-xl md:text-2xl font-black text-white mt-1"></h2>
+          <p class="text-xs text-slate-400">
+            Propriétaire : <span id="cdClient" class="text-slate-200 font-semibold"></span> • 
+            Code Accès Client : <code id="cdClientCode" class="text-emerald-400 font-bold bg-slate-900 px-2 py-0.5 rounded"></code>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="shareClientCodeWhatsapp()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/50 flex items-center gap-1.5" title="Partager le code sécurisé au propriétaire sur WhatsApp">
+            <i class="fa-brands fa-whatsapp text-emerald-400"></i> Partager Code Client
+          </button>
+          <button onclick="closeChantierDetail()" class="text-slate-400 hover:text-white p-2">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Financial & Progress Summary Bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-700/80 text-xs">
+        <div>
+          <span class="text-slate-400 block text-[10px]">Budget alloué</span>
+          <span id="cdBudget" class="text-white font-bold text-sm"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">Dépenses totales</span>
+          <span id="cdSpent" class="text-amber-400 font-bold text-sm"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">Budget restant</span>
+          <span id="cdRemaining" class="text-emerald-400 font-bold text-sm"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">Avancement global</span>
+          <div class="flex items-center gap-2 mt-0.5">
+            <div class="flex-1 bg-slate-800 rounded-full h-2">
+              <div id="cdProgressBar" class="bg-gradient-to-r from-brand-600 to-emerald-500 h-2 rounded-full"></div>
+            </div>
+            <span id="cdProgressText" class="font-black text-white text-xs"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chantier Sub-Tabs Navigation -->
+      <div class="flex items-center gap-2 border-b border-slate-700 pb-2.5 text-xs overflow-x-auto">
+        <button onclick="switchChantierSubTab('pointage')" id="csub-pointage" class="csub-btn active px-3.5 py-2.5 rounded-xl font-bold bg-brand-600 text-white whitespace-nowrap flex items-center gap-1.5 shadow-md">
+          <i class="fa-solid fa-users-gear"></i> 👥 Pointage & Ouvriers
+          <span id="csubWorkersBadge" class="px-1.5 py-0.5 rounded-full bg-black/30 text-white text-[10px] font-black">0</span>
+        </button>
+        <button onclick="switchChantierSubTab('stocks')" id="csub-stocks" class="csub-btn px-3.5 py-2.5 rounded-xl font-bold bg-slate-700/60 text-slate-200 hover:bg-slate-700 whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-boxes-stacked text-emerald-400"></i> 📦 Stocks & Matériaux
+          <span id="csubStocksAlertBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black animate-pulse">0</span>
+        </button>
+        <button onclick="switchChantierSubTab('depenses')" id="csub-depenses" class="csub-btn px-3.5 py-2.5 rounded-xl font-bold bg-slate-700/60 text-slate-200 hover:bg-slate-700 whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-coins text-amber-400"></i> 💰 Dépenses Matériaux
+        </button>
+        <button onclick="switchChantierSubTab('journal')" id="csub-journal" class="csub-btn px-3.5 py-2.5 rounded-xl font-bold bg-slate-700/60 text-slate-200 hover:bg-slate-700 whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-book text-sky-400"></i> 📋 Photos & Journal
+        </button>
+        <button onclick="sendChantierWhatsappReport()" class="ml-auto px-3.5 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white whitespace-nowrap flex items-center gap-1.5 shadow-md shadow-emerald-600/30">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Rapport Client 1-Clic
+        </button>
+      </div>
+
+      <!-- Sub-Tab 1: POINTAGE DU JOUR & AJUSTEMENT DES JOURS OUVRIERS -->
+      <div id="cview-pointage" class="csub-view flex-1 overflow-y-auto space-y-4 text-xs pr-1">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
+          <div>
+            <span class="font-bold text-white text-sm">Ajustement du Pointage & Paie Ouvriers</span>
+            <p class="text-[11px] text-slate-400">Ajustez le nombre exact de jours travaillés, demi-journées, absences et acomptes déjà versés.</p>
+          </div>
+          <button onclick="openAssignWorkerModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-400 font-bold flex items-center gap-1 whitespace-nowrap">
+            <i class="fa-solid fa-user-plus"></i> + Affecter ouvrier
+          </button>
+        </div>
+
+        <!-- Workers Pointage Table / Cards -->
+        <div id="chantierWorkersList" class="space-y-3">
+          <!-- Rendered by JS with interactive day adjusters -->
+        </div>
+
+        <!-- Total Pay Summary Card -->
+        <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <span class="text-slate-400 block text-[11px]">Total Paie Nette Restante à Payer :</span>
+            <span id="pointageTotalCost" class="text-xl font-black text-emerald-400">0 FCFA</span>
+            <span class="text-[10px] text-slate-500 ml-2">(déduction faite des acomptes déjà versés)</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveDailyPointage()" class="px-4 py-2.5 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white shadow-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> Enregistrer dans les dépenses
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 2: DÉPENSES & ACHATS -->
+      <div id="cview-depenses" class="csub-view hidden flex-1 overflow-y-auto space-y-4 text-xs pr-1">
+        <!-- New Expense Form -->
+        <form onsubmit="handleAddChantierExpense(event)" class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-3">
+          <span class="font-bold text-amber-400 block text-xs">
+            <i class="fa-solid fa-cart-plus mr-1"></i> Enregistrer un achat de matériaux ou dépense
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Catégorie</label>
+              <select id="expCat" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-white">
+                <option value="Ciment">🧱 Ciment (Sococim, Dangote)</option>
+                <option value="Sable & Gravier">⏳ Sable / Gravier</option>
+                <option value="Ferraillage">⛓️ Fer à béton & Ligatures</option>
+                <option value="Briques">🧱 Parpaings 15 / 20</option>
+                <option value="Main d'œuvre">👷 Main d'œuvre / Journaliers</option>
+                <option value="Transport">🚚 Transport & Carburant</option>
+                <option value="Location Matériel">⚙️ Bétonnière / Échafaudage</option>
+                <option value="Eau & Électricité">💧 Eau chantier / Groupe</option>
+                <option value="Autre">📦 Autre quincaillerie</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Désignation / Détail</label>
+              <input type="text" id="expDesc" required placeholder="Ex: 50 sacs Sococim 42.5 Quincaillerie Fall" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-white">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Montant payé (FCFA) *</label>
+              <div class="flex gap-2">
+                <input type="number" id="expAmount" required placeholder="Ex: 190000" class="flex-1 bg-slate-800 border border-slate-600 rounded-lg p-2 text-white font-bold">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold whitespace-nowrap">
+                  Ajouter
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Expenses List -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-white text-xs">Historique des achats et dépenses :</h4>
+          <div id="chantierExpensesList" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 3: JOURNAL DE BORD & PHOTOS -->
+      <div id="cview-journal" class="csub-view hidden flex-1 overflow-y-auto space-y-4 text-xs pr-1">
+        <!-- New Log Entry Form -->
+        <form onsubmit="handleAddChantierLog(event)" class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-3">
+          <span class="font-bold text-sky-400 block text-xs">
+            <i class="fa-solid fa-pen-to-square mr-1"></i> Ajouter une note ou photo du jour
+          </span>
+          <textarea id="logText" required rows="2" placeholder="Ex: Finition de l'élévation des murs côté cour. Coulage du linteau prévu demain." class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2.5 text-white"></textarea>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <input type="file" id="logPhotoFile" accept="image/*" class="hidden" onchange="previewLogPhoto(event)">
+              <button type="button" onclick="document.getElementById('logPhotoFile').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-camera text-amber-400"></i> Ajouter une photo
+              </button>
+              <span id="logPhotoName" class="text-[11px] text-slate-400 italic"></span>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold">
+              Publier la note
+            </button>
+          </div>
+        </form>
+
+        <!-- Logs Timeline -->
+        <div id="chantierLogsList" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Sub-Tab 4: GESTION DES STOCKS & MATÉRIAUX DU CHANTIER -->
+      <div id="cview-stocks" class="csub-view hidden flex-1 overflow-y-auto space-y-4 text-xs pr-1">
+        
+        <!-- Stock Summary & Highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px] block">Matériaux sous contrôle</span>
+              <span id="stockTotalTypes" class="text-white font-black text-sm">6 catégories actives</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-vault"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px] block">Valeur estimée du stock sur site</span>
+              <span id="stockTotalValue" class="text-amber-400 font-black text-sm">-- FCFA</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex items-center gap-3">
+            <div id="stockAlertIconBox" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 text-[10px] block">Alertes réapprovisionnement</span>
+              <span id="stockAlertCount" class="text-white font-black text-sm">0 alerte</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Banner if low stocks -->
+        <div id="stockAlertBanner" class="hidden p-3.5 rounded-2xl border border-amber-500/50 bg-amber-950/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-bold flex-shrink-0">
+              <i class="fa-solid fa-bell animate-bounce"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-white text-xs block">Attention : Seuil critique de stock atteint !</span>
+              <p id="stockAlertMsg" class="text-[11px] text-amber-200 mt-0.5"></p>
+            </div>
+          </div>
+          <button onclick="orderStockWhatsapp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shadow-md">
+            <i class="fa-brands fa-whatsapp"></i> Commander Quincaillerie
+          </button>
+        </div>
+
+        <!-- Material Stock Cards Grid -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <h4 class="font-extrabold text-white text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-warehouse text-emerald-400"></i> Inventaire Réel des Matériaux sur Chantier
+            </h4>
+            <span class="text-[10px] text-slate-400">Mise à jour en temps réel</span>
+          </div>
+          <div id="chantierStockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Stock Entry / Exit Quick Form -->
+        <form onsubmit="handleStockMovementSubmit(event)" class="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-bold text-white text-xs flex items-center gap-2">
+              <i class="fa-solid fa-arrows-rotate text-sky-400"></i>
+              Enregistrer un Mouvement de Stock (Livraison ou Utilisation)
+            </span>
+            <span class="text-[10px] text-slate-400">Traçabilité anti-gaspillage & anti-perte</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Type d'opération *</label>
+              <select id="smType" onchange="onStockTypeChange()" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 text-white font-bold">
+                <option value="entry">🚚 ENTRÉE (Livraison Quincaillerie)</option>
+                <option value="exit">🔨 SORTIE (Consommation Chantier)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Matériau *</label>
+              <select id="smMaterial" onchange="updateStockUnitLabel()" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 text-white font-medium">
+                <!-- Dynamically filled -->
+              </select>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">
+                Quantité <span id="smUnitLabel" class="text-amber-400 font-bold text-[10px]"></span> *
+              </label>
+              <input type="number" id="smQty" step="any" min="0.1" required placeholder="Ex: 50" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 text-white font-bold">
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Fournisseur ou Ouvrier *</label>
+              <input type="text" id="smActor" required placeholder="Ex: Quincaillerie Cheikh Anta ou Modou Fall" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 text-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div class="sm:col-span-2">
+              <label class="text-[11px] text-slate-300 block mb-1">Motif / Utilisation détaillée *</label>
+              <input type="text" id="smReason" required placeholder="Ex: Coulage dalle 1er étage ou Livraison 50 sacs Sococim" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2 text-white">
+            </div>
+
+            <div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-brand-600/30">
+                <i class="fa-solid fa-check"></i> Valider le Mouvement
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional financial cost integration -->
+          <div id="smCostBox" class="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-300">
+              <input type="checkbox" id="smSyncExpense" checked class="rounded text-brand-600">
+              <span>Ajouter directement le coût de cette livraison dans les <strong>Dépenses du Chantier</strong></span>
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-400">Montant payé (FCFA) :</span>
+              <input type="number" id="smCostAmount" placeholder="Ex: 190000" class="w-32 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-white font-bold text-xs">
+            </div>
+          </div>
+        </form>
+
+        <!-- Movement History Table -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-white text-xs">Historique des entrées & sorties :</h4>
+            <span class="text-[10px] text-slate-400">10 derniers mouvements</span>
+          </div>
+          <div id="chantierStockHistory" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: FICHE DÉTAIL OUVRIER (AVIS / PORTFOLIO / EMBOUCHE)-->
+  <!-- ======================================================== -->
+  <div id="workerDetailModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-slate-800 rounded-3xl max-w-lg w-full p-6 border border-slate-700 shadow-2xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
+      
+      <div class="flex items-start justify-between">
+        <div class="flex items-center space-x-3.5">
+          <div class="relative">
+            <img id="wdAvatar" src="" class="w-16 h-16 rounded-2xl object-cover border-2 border-brand-500 shadow-lg bg-slate-700">
+            <span id="wdBadge" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800"></span>
+          </div>
+          <div>
+            <h3 id="wdName" class="font-extrabold text-white text-lg"></h3>
+            <span id="wdRole" class="inline-block text-xs font-bold text-brand-400 bg-brand-500/10 px-2.5 py-0.5 rounded-lg border border-brand-500/20"></span>
+            <div id="wdStars" class="flex text-amber-400 text-xs mt-1"></div>
+          </div>
+        </div>
+        <button onclick="closeWorkerDetail()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Quick Details Grid -->
+      <div class="grid grid-cols-2 gap-2 text-xs bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+        <div>
+          <span class="text-slate-400 block text-[10px]">📍 Localisation</span>
+          <span id="wdZone" class="font-bold text-white"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">💰 Tarif indicatif</span>
+          <span id="wdRate" class="font-black text-amber-400"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">⏳ Expérience</span>
+          <span id="wdExp" class="font-bold text-slate-200"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">🌊 Paiement</span>
+          <span id="wdPayment" class="font-bold text-sky-400"></span>
+        </div>
+      </div>
+
+      <!-- Bio / Description -->
+      <div class="space-y-1 text-xs">
+        <span class="font-bold text-slate-300">À propos de l'ouvrier :</span>
+        <p id="wdDesc" class="text-slate-300 italic bg-slate-900/50 p-3 rounded-xl border border-slate-700/60 leading-relaxed"></p>
+      </div>
+
+      <!-- Portfolio Photos of Previous Works -->
+      <div class="space-y-2 text-xs">
+        <span class="font-bold text-slate-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-camera text-brand-500"></i> Réalisations & Chantiers précédents :
+        </span>
+        <div id="wdPortfolioGrid" class="grid grid-cols-3 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Assign to My Chantier Option -->
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-brand-500/40 space-y-2 text-xs">
+        <span class="font-bold text-amber-400 block flex items-center gap-1.5">
+          <i class="fa-solid fa-user-plus"></i> Recruter / Affecter à un de vos chantiers :
+        </span>
+        <div class="flex gap-2">
+          <select id="wdChantierSelect" class="flex-1 bg-slate-800 border border-slate-600 rounded-xl p-2 text-white">
+            <!-- Rendered by JS -->
+          </select>
+          <button onclick="handleAssignWorkerFromModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold whitespace-nowrap">
+            Affecter
+          </button>
+        </div>
+      </div>
+
+      <!-- Direct Contact Buttons -->
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700">
+        <a id="wdWaBtn" href="#" target="_blank" class="py-3 px-4 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30">
+          <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Direct
+        </a>
+        <a id="wdCallBtn" href="#" class="py-3 px-4 rounded-xl font-bold bg-slate-700 hover:bg-slate-600 text-white text-xs flex items-center justify-center gap-2">
+          <i class="fa-solid fa-phone text-amber-400"></i> Appeler l'artisan
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DEVIS OFFICIEL IMPRIMABLE & PARTAGEABLE WHATSAPP   -->
+  <!-- ======================================================== -->
+  <div id="devisModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 md:p-6 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-800 rounded-3xl max-w-2xl w-full p-6 border border-slate-700 shadow-2xl space-y-4 my-auto">
+      
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-file-invoice text-brand-500"></i> Devis BTP Chiffré & Imprimable
+        </h3>
+        <button onclick="closeDevisModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printableDevis" class="bg-slate-900 p-5 rounded-2xl border border-slate-700 space-y-4 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-700 pb-3">
+          <div>
+            <h2 class="text-base font-black text-white">BATPRO SÉNÉGAL • DEVIS ESTIMATIF</h2>
+            <p class="text-slate-400 text-[10px]" id="devisDate"></p>
+          </div>
+          <div class="text-right">
+            <span class="text-emerald-400 font-extrabold text-xs">Normes BTP Sénégal</span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <span class="text-slate-400 block text-[11px]">Détail des matériaux & fournitures nécessaires :</span>
+          <div id="devisItemsTable" class="space-y-1.5 pt-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="border-t border-slate-700 pt-3 space-y-1.5">
+          <div class="flex justify-between text-slate-300">
+            <span>Estimation Main d'œuvre (Équipe maçons & manœuvres) :</span>
+            <span id="devisLaborCost" class="font-bold text-white"></span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>Marge aléas & pertes chantier (5%) :</span>
+            <span id="devisContingency" class="font-bold text-white"></span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-sm font-black">
+            <span class="text-white">TOTAL ESTIMÉ PROJET (FCFA) :</span>
+            <span id="devisGrandTotal" class="text-emerald-400 text-lg"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-2 justify-end pt-2">
+        <button onclick="shareDevisWhatsapp()" class="px-4 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs flex items-center gap-1.5 shadow-lg">
+          <i class="fa-brands fa-whatsapp"></i> Partager sur WhatsApp
+        </button>
+        <button onclick="printDevisDoc()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-700 hover:bg-slate-600 text-white text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Imprimer / PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DEVIS EXPRESS PROFORMA NETTOYAGE & SERVICES      -->
+  <!-- ======================================================== -->
+  <div id="cleanDevisModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 md:p-6 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-800 rounded-3xl max-w-2xl w-full p-6 border border-slate-700 shadow-2xl space-y-4 my-auto">
+      
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-soap text-sky-400"></i> Devis Proforma • Batpro Services Sénégal
+        </h3>
+        <button onclick="closeCleanDevisModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printableCleanDevis" class="bg-slate-900 p-5 rounded-2xl border border-slate-700 space-y-4 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-700 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-black text-xs">🧼</span>
+              <h2 class="text-base font-black text-white">BATPRO SERVICES SÉNÉGAL</h2>
+            </div>
+            <p class="text-slate-400 text-[10px] mt-0.5">Nettoyage Fin de Chantier & Entretien Spécialisé à Domicile</p>
+            <p class="text-[10px] text-amber-400 font-mono mt-1" id="cleanDevisRef">RÉF : DEV-NET-2026-001</p>
+          </div>
+          <div class="text-right">
+            <span class="text-emerald-400 font-extrabold text-xs">Devis Express Officiel</span>
+            <p class="text-[10px] text-slate-400 mt-1" id="cleanDevisDate">Date : 20/11/2026</p>
+          </div>
+        </div>
+
+        <!-- Client & Site Info Box -->
+        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Client Donneur d'Ordre :</span>
+            <span class="font-bold text-white block text-xs" id="cleanDevisClientName">Mme Aïssatou Ba</span>
+            <span class="text-slate-300" id="cleanDevisClientPhone">Tél: 77 987 65 43</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Lieu & Date d'intervention :</span>
+            <span class="font-bold text-emerald-400 block text-xs" id="cleanDevisLocation">Almadies, Dakar</span>
+            <span class="text-slate-300" id="cleanDevisDateTime">Date : 21/11/2026 • Matinée</span>
+          </div>
+        </div>
+
+        <!-- Line items table -->
+        <div class="space-y-1.5">
+          <span class="text-slate-400 block text-[11px] font-bold">Prestations et options chiffrées :</span>
+          <div id="cleanDevisItemsTable" class="space-y-1.5 pt-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Totals & Payment notice -->
+        <div class="border-t border-slate-700 pt-3 space-y-2">
+          <div class="flex justify-between items-center text-sm font-black">
+            <span class="text-white">TOTAL NET À PAYER (FCFA) :</span>
+            <span id="cleanDevisTotal" class="text-emerald-400 text-xl font-extrabold">25 000 FCFA</span>
+          </div>
+
+          <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60 text-[10px] text-slate-400 space-y-0.5">
+            <p><strong class="text-slate-300">Paiement :</strong> À l'achèvement des travaux après inspection de satisfaction.</p>
+            <p><strong class="text-slate-300">Moyens acceptés :</strong> Wave (221 77 450 12 34), Orange Money, Espèces avec reçu.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-2 justify-end pt-2">
+        <button onclick="shareCleanDevisWhatsapp()" class="px-4 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs flex items-center gap-1.5 shadow-lg">
+          <i class="fa-brands fa-whatsapp"></i> Partager sur WhatsApp
+        </button>
+        <button onclick="printCleanDevis()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-700 hover:bg-slate-600 text-white text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Imprimer / PDF
+        </button>
+        <button onclick="closeCleanDevisModal()" class="px-4 py-2.5 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: PARTIE PAYANTE / BATPRO PRO (WAVE / ORANGE MONEY)  -->
+  <!-- ======================================================== -->
+  <div id="proModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-800 rounded-3xl max-w-lg w-full p-6 border-2 border-amber-500/50 shadow-2xl space-y-5 my-auto text-xs">
+      
+      <div class="flex items-start justify-between border-b border-slate-700 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-black">
+            👑
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-white">Batpro PRO • Borom Chantier</h3>
+            <p class="text-[11px] text-slate-400">Débloquez toutes les options avancées de l'application</p>
+          </div>
+        </div>
+        <button onclick="closeProModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Pricing Plans -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="proPlan-pass" class="pro-plan-card bg-slate-900/90 p-4 rounded-2xl border-2 border-amber-500/40 relative cursor-pointer hover:border-amber-400 transition" onclick="selectProPlan('pass', 1000)">
+          <span class="absolute top-2 right-2 text-[9px] font-black bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/40">1 Chantier</span>
+          <span class="font-extrabold text-white text-sm block">Pass Chantier</span>
+          <span class="text-lg font-black text-amber-400 block mt-1">1 000 FCFA</span>
+          <p class="text-[10px] text-slate-400 mt-1">Valable pour la durée totale du chantier. Portail propriétaire + pointage illimité.</p>
+        </div>
+
+        <div id="proPlan-mensuel" class="pro-plan-card bg-slate-900/90 p-4 rounded-2xl border-2 border-emerald-500/50 relative cursor-pointer hover:border-emerald-400 transition ring-2 ring-white" onclick="selectProPlan('mensuel', 2000)">
+          <span class="absolute top-2 right-2 text-[9px] font-black bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/40">Populaire</span>
+          <span class="font-extrabold text-white text-sm block">Abonnement Mensuel</span>
+          <span class="text-lg font-black text-emerald-400 block mt-1">2 000 FCFA <span class="text-[10px] text-slate-400 font-normal">/mois</span></span>
+          <p class="text-[10px] text-slate-400 mt-1">Chantiers illimités, contacts illimités, Devis PDF avec logo entreprise, IA Gemini Pro.</p>
+        </div>
+      </div>
+
+      <!-- What is unlocked -->
+      <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/80 space-y-1.5 text-slate-300">
+        <span class="font-bold text-amber-400 block text-xs">✨ Inclus dans la version PRO :</span>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Chantiers illimités</span>
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Portail Propriétaire Sécurisé</span>
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Photos HD illimitées</span>
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Devis PDF personnalisés</span>
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Contacts ouvriers directs</span>
+          <span><i class="fa-solid fa-check text-emerald-400 mr-1"></i> Assistant IA illimité</span>
+        </div>
+      </div>
+
+      <!-- Payment Section -->
+      <div class="space-y-3 pt-2 border-t border-slate-700">
+        <div id="proPaymentBackendNotice" class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700 text-[11px] text-slate-300 leading-relaxed">
+          Chargement du statut de vérification serveur...
+        </div>
+
+        <label class="block font-semibold text-slate-300">Choisissez votre moyen de paiement au Sénégal :</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-xl border border-sky-500/50 cursor-pointer hover:bg-slate-800 transition">
+            <input type="radio" name="proPayMethod" value="Wave" checked class="text-sky-500">
+            <span class="font-bold text-white flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-waveBlue inline-block"></span> Wave
+            </span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-xl border border-amber-500/50 cursor-pointer hover:bg-slate-800 transition">
+            <input type="radio" name="proPayMethod" value="OrangeMoney" class="text-amber-500">
+            <span class="font-bold text-white flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-omOrange inline-block"></span> Orange Money
+            </span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Votre numéro mobile sénégalais *</label>
+            <input type="tel" id="proPhoneInput" placeholder="Ex: 77 123 45 67" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Référence Transaction (si paiement serveur)</label>
+            <input type="text" id="proTxRefInput" placeholder="Ex: TX-WAVE-89412" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <button onclick="confirmProSubscription()" class="w-full py-3 rounded-xl font-bold bg-gradient-to-r from-amber-500 to-brand-600 hover:from-amber-400 hover:to-brand-500 text-white transition shadow-xl shadow-brand-500/20 flex items-center justify-center gap-2 text-sm">
+          <i class="fa-solid fa-shield-check"></i> Vérifier Paiement & Activer PRO
+        </button>
+
+        <button type="button" onclick="activateProDemoMode(document.getElementById('proPhoneInput').value)" class="w-full py-2 rounded-xl font-semibold bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 transition text-xs">
+          🧪 Activer l'Aperçu PRO (Mode Démo Local)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SCAN REÇU / FACTURE PAR L'IA GEMINI               -->
+  <!-- ======================================================== -->
+  <div id="scanModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-slate-800 rounded-3xl max-w-md w-full p-6 border border-slate-700 shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-camera text-brand-500"></i> Scanner Reçu / Facture Quincaillerie
+        </h3>
+        <button onclick="closeScanModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p class="text-slate-300 leading-relaxed">
+        Prenez en photo votre reçu de quincaillerie ou un devis manuscrit. L'IA Gemini en extraira automatiquement le montant et les quantités de ciment/fer/briques.
+      </p>
+
+      <div class="bg-slate-900/90 p-4 rounded-2xl border-2 border-dashed border-slate-700 text-center space-y-3">
+        <i class="fa-solid fa-receipt text-3xl text-amber-400"></i>
+        <div>
+          <input type="file" id="scanInputFile" accept="image/*" class="hidden" onchange="handleReceiptSelected(event)">
+          <button type="button" onclick="document.getElementById('scanInputFile').click()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold flex items-center gap-2 mx-auto">
+            <i class="fa-solid fa-camera"></i> Prendre photo / Choisir reçu
+          </button>
+        </div>
+        <span id="scanFileName" class="text-[11px] text-slate-400 block"></span>
+      </div>
+
+      <div id="scanAiOutput" class="hidden bg-slate-900 p-3.5 rounded-xl border border-slate-700 space-y-2 text-slate-200">
+        <span class="font-bold text-emerald-400 block">Résultat de l'analyse IA :</span>
+        <p id="scanAiText" class="text-[11px] leading-relaxed"></p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeScanModal()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-slate-700">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: NOUVEAU CHANTIER                    -->
+  <!-- ========================================== -->
+  <div id="newChantierModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-slate-800 rounded-2xl max-w-md w-full p-5 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-brand-500"></i> Nouveau Chantier
+        </h3>
+        <button onclick="closeNewChantierModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="chantierForm" onsubmit="handleNewChantier(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Nom du chantier / Projet *</label>
+          <input type="text" id="cTitle" required placeholder="Ex: Villa R+1 Mamelles" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Nom du client ou propriétaire *</label>
+          <input type="text" id="cClient" required placeholder="Ex: M. Amadou Sy" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Numéro WhatsApp du client (pour rapports)</label>
+          <input type="tel" id="cClientPhone" placeholder="Ex: +221 77 123 45 67" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Zone / Localisation *</label>
+            <input type="text" id="cZone" required placeholder="Ex: Almadies 2" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Budget prévu (FCFA)</label>
+            <input type="number" id="cBudget" placeholder="Ex: 15000000" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Étape actuelle du chantier</label>
+          <select id="cStep" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white">
+            <option value="1">1. Fondation & Fouilles</option>
+            <option value="2">2. Élévation des murs (Parpaings)</option>
+            <option value="3">3. Dalle & Chaînages</option>
+            <option value="4">4. Crépissage & Électricité/Plomberie</option>
+            <option value="5">5. Carrelage & Finitions</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeNewChantierModal()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-slate-700">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white">Créer le chantier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AFFECTER OUVRIER AU CHANTIER EN COURS-->
+  <!-- ========================================== -->
+  <div id="assignWorkerModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-slate-800 rounded-2xl max-w-md w-full p-5 border border-slate-700 shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-brand-500"></i> Ajouter un ouvrier au chantier
+        </h3>
+        <button onclick="closeAssignWorkerModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="block text-slate-300">Sélectionnez un ouvrier inscrit :</label>
+        <select id="workerToAssignSelect" class="w-full bg-slate-900 border border-slate-600 rounded-xl p-2.5 text-white">
+          <!-- Rendered by JS -->
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAssignWorkerModal()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-slate-700">Annuler</button>
+        <button type="button" onclick="confirmAssignWorker()" class="px-5 py-2 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white">Ajouter à l'équipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PARAMÈTRES IA, CLOUD & SAUVEGARDE   -->
+  <!-- ========================================== -->
+  <div id="configModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-800 rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl space-y-4 text-xs my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-brand-500"></i> Paramètres Cloud, IA & Sauvegarde
+        </h3>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Section 1: Cloud Supabase Temps Réel -->
+        <div class="bg-slate-900/90 p-3.5 rounded-xl border border-emerald-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-400 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud"></i> Base de données Cloud (Supabase)
+            </span>
+          </div>
+          <p id="configCloudStateText" class="text-[11px] text-slate-300 leading-relaxed">
+            Mode local sur cet appareil uniquement.
+          </p>
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">URL Projet Supabase</label>
+              <input type="url" id="supabaseUrlInput" placeholder="https://xxxxx.supabase.co" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-mono text-[11px]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Clé Publique (Anon Key)</label>
+              <input type="password" id="supabaseAnonKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-mono text-[11px]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Endpoint Paiement PayDunya / Wave (optionnel)</label>
+              <input type="url" id="paymentEndpointInput" placeholder="https://xxxxx.supabase.co/functions/v1/verify-payment" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-mono text-[11px]">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="testAndSyncCloudNow()" class="px-3 py-2 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate"></i> Tester & Synchroniser
+            </button>
+            <button type="button" onclick="disconnectCloud()" class="px-3 py-2 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px]">
+              Déconnecter Cloud
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500">
+            Exécutez d'abord le fichier <code>supabase/schema.sql</code> dans votre projet Supabase gratuit pour activer le suivi propriétaire en direct à distance.
+          </p>
+        </div>
+
+        <!-- Section 2: Clé Gemini IA -->
+        <div class="bg-slate-900/90 p-3.5 rounded-xl border border-amber-500/30 space-y-2">
+          <span class="font-bold text-amber-400 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> IA Google Gemini & Scan Reçus
+          </span>
+          <input type="password" id="geminiApiKeyInput" placeholder="Clé API AIzaSy..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-white font-mono text-[11px]">
+          <p class="text-[10px] text-slate-400">
+            Sans clé, l'application utilise le calculateur BTP sénégalais local. Avec clé, les photos de reçus sont lues par Gemini Vision.
+          </p>
+        </div>
+
+        <!-- Section 3: Sauvegarde & Restauration JSON -->
+        <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700 space-y-2">
+          <span class="font-bold text-sky-400 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Sauvegarde & Transfert Direct (JSON)
+          </span>
+          <p class="text-[10px] text-slate-400">
+            Sauvegardez tous vos chantiers, ouvriers, stocks et contrats dans un fichier pour ne jamais rien perdre ou les transférer vers un autre téléphone.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="exportAppDataJson()" class="px-3 py-2 rounded-lg font-bold bg-sky-600 hover:bg-sky-500 text-white text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-file-export"></i> Exporter (.json)
+            </button>
+            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" onchange="importAppDataJson(event)">
+            <button type="button" onclick="document.getElementById('importBackupInput').click()" class="px-3 py-2 rounded-lg font-bold bg-slate-700 hover:bg-slate-600 text-white text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-file-import"></i> Importer (.json)
+            </button>
+            <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-lg font-semibold bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-[11px]">
+              Réinitialiser Démo
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" onclick="closeConfigModal()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-slate-700">Fermer</button>
+          <button type="button" onclick="saveGeminiKey()" class="px-5 py-2 rounded-xl font-bold bg-brand-600 hover:bg-brand-500 text-white">Enregistrer tout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: APERÇU OFFICIEL & IMPRESSION DU CONTRAT BTP       -->
+  <!-- ======================================================== -->
+  <div id="contractPreviewModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 md:p-6 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-900 rounded-3xl max-w-3xl w-full p-5 md:p-7 border border-purple-500/40 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 no-print">
+        <div>
+          <h3 class="text-base md:text-lg font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-signature text-purple-400"></i> Contrat Officiel Généré
+          </h3>
+          <p class="text-[11px] text-slate-400">Vérifiez les clauses ci-dessous puis imprimez en PDF ou envoyez sur WhatsApp</p>
+        </div>
+        <button onclick="closeContractPreviewModal()" class="text-slate-400 hover:text-white p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Printable White Paper Contract Sheet -->
+      <div id="contractPrintArea" class="bg-white text-slate-900 rounded-2xl p-6 md:p-8 overflow-y-auto flex-1 space-y-5 text-xs shadow-inner font-sans">
+        <div id="contractPreviewBody">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-700 no-print">
+        <button type="button" onclick="closeContractPreviewModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
+          Fermer
+        </button>
+        <button type="button" onclick="shareContractWhatsapp(currentPreviewContractId)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/30">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Partager sur WhatsApp
+        </button>
+        <button type="button" onclick="printContract()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-purple-600/30">
+          <i class="fa-solid fa-print"></i> Imprimer / PDF Officiel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT MODULES (COMPATIBLE FILE:// ET HTTPS/PWA) -->
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/storage-sync.js"></script>
+  <script defer src="./js/app-workers.js"></script>
+  <script defer src="./js/app-chantiers.js"></script>
+  <script defer src="./js/app-services.js"></script>
+</body>
+</html>

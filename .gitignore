@@ -1,0 +1,16 @@
+# Système & Éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Secrets & Environnement
+.env
+.env.*
+!.env.example
+
+# Dépendances & Outils locaux
+node_modules/
+.supabase/

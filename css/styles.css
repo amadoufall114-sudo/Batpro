@@ -1,0 +1,64 @@
+/* Batpro Sénégal - Styles globaux, animations & impression */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #f97316; }
+
+body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.pulse-available {
+  animation: pulse-green 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.08); }
+}
+
+/* Fallback de sécurité si Tailwind CDN est indisponible hors-ligne */
+.hidden { display: none; }
+
+@media print {
+  body * { visibility: hidden !important; }
+  body.printing-devis #printableDevis,
+  body.printing-devis #printableDevis * { visibility: visible !important; }
+  body.printing-clean #printableCleanDevis,
+  body.printing-clean #printableCleanDevis * { visibility: visible !important; }
+  body.printing-contract #contractPrintArea,
+  body.printing-contract #contractPrintArea * { visibility: visible !important; }
+
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #printableDevis,
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #printableDevis *,
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #printableCleanDevis,
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #printableCleanDevis *,
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #contractPrintArea,
+  body:not(.printing-devis):not(.printing-clean):not(.printing-contract) #contractPrintArea * {
+    visibility: visible !important;
+  }
+
+  #printableDevis,
+  #printableCleanDevis,
+  #contractPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #cbd5e1 !important;
+    padding: 16px !important;
+  }
+
+  #printableDevis *,
+  #printableCleanDevis * {
+    color: #0f172a !important;
+    background: transparent !important;
+  }
+
+  .no-print { display: none !important; }
+}
