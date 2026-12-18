@@ -352,7 +352,7 @@ function renderChantierPointage(c) {
     return;
   }
 
-  const fallbackAvatar = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150';
+  const fallbackAvatar = './assets/workers/w1.jpg';
 
   container.innerHTML = assigned.map(wId => {
     const w = workers.find(item => item.id === wId);

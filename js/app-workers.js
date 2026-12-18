@@ -87,7 +87,7 @@ function renderWorkers() {
     return;
   }
 
-  const fallbackAvatar = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150';
+  const fallbackAvatar = './assets/workers/w1.jpg';
 
   container.innerHTML = filtered.map(w => {
     const cleanPhone = (w.phone || '').replace(/[^0-9]/g, '');
@@ -168,7 +168,7 @@ async function openWorkerDetail(workerId) {
   const w = workers.find(item => item.id === workerId);
   if (!w) return;
 
-  const fallbackAvatar = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150';
+  const fallbackAvatar = './assets/workers/w1.jpg';
   document.getElementById('wdAvatar').src = await resolveMediaSrc(w.avatar) || fallbackAvatar;
   document.getElementById('wdName').textContent = w.name;
   document.getElementById('wdRole').textContent = w.role;
@@ -276,7 +276,7 @@ async function syncWorkerProfileView() {
   document.getElementById('wDesc').value = myWorker.desc || '';
   document.getElementById('wPaymentPref').value = myWorker.paymentPref || 'Wave';
   document.getElementById('wEquip').value = myWorker.equip || '';
-  const fallbackAvatar = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150';
+  const fallbackAvatar = './assets/workers/w1.jpg';
   document.getElementById('wAvatarPreview').src = (await resolveMediaSrc(myWorker.avatar)) || fallbackAvatar;
   currentUploadedAvatar = myWorker.avatar || '';
 }

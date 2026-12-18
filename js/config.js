@@ -2,7 +2,7 @@
 // BATPRO SÉNÉGAL - CONFIGURATION, CATALOGUES, DONNÉES INITIALES & ÉTAT GLOBAL
 // ============================================================================
 
-const APP_VERSION = 'v9_cloud_media_modular';
+const APP_VERSION = 'v11_senegal_avatars';
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -30,7 +30,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Wave",
     equip: "Casque, Niveau laser, Truelle de finition",
     desc: "Chef d'équipe chevronné. Spécialiste gros œuvre, coulage de dalles rapides, lecture de plans architecte. Équipe de maçons et manœuvres disponible.",
-    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w1.jpg",
     portfolio: [
       "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?w=300",
       "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300"
@@ -50,7 +50,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Wave",
     equip: "Casque, Chaussures de sécurité, Truelle",
     desc: "Poseur de briques rapide (jusqu'à 250 briques de 15 par jour). Maçonnerie soignée, chaînages et coffrages droits.",
-    avatar: "https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w2.jpg",
     portfolio: [
       "https://images.unsplash.com/photo-1541888946425-d0fbb1861593?w=300"
     ]
@@ -69,7 +69,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Orange Money",
     equip: "Griffe à fer, Pince à ligaturer, Gants cuir",
     desc: "Expert façonnage et ligaturage de fer à béton (HA 8, 10, 12, 14). Confection de semelles isolées, poutres et poteaux.",
-    avatar: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w3.jpg",
     portfolio: [
       "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300"
     ]
@@ -88,7 +88,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Wave",
     equip: "Carrelette laser 1m20, Meuleuse, Ventouses",
     desc: "Pose grands formats (60x60, 80x80, 120x120) en grès cérame et faïence. Étanchéité salles de bain, terrasses et piscines.",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w4.jpg",
     portfolio: []
   },
   {
@@ -105,7 +105,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Orange Money",
     equip: "Échafaudage mobile, Pistolet Airless, Enduit",
     desc: "Application enduit de lissage (Sika/Mastic), peinture façade et décorative (Stucco, Sablé). Finition impeccable sans bavure.",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w5.jpg",
     portfolio: []
   },
   {
@@ -122,7 +122,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Espèces",
     equip: "Pelle, Brouette, Pioche, Bottes de chantier",
     desc: "Endurant, très ponctuel. Préparation de mortier, coulage béton, approvisionnement parpaings, fouilles de fondations et déblai.",
-    avatar: "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w6.jpg",
     portfolio: []
   },
   {
@@ -139,7 +139,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Wave",
     equip: "Chalumeau, Sertisseuse multicouche, Clés",
     desc: "Plomberie sanitaire et évacuations EU/EV. Raccordement suppresseurs, fosses septiques et châteaux d'eau.",
-    avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w7.jpg",
     portfolio: []
   },
   {
@@ -156,7 +156,7 @@ const DEFAULT_WORKERS = [
     paymentPref: "Wave",
     equip: "Multimètre, Rainureuse, Tableaux",
     desc: "Électricité bâtiment, saignées, tirage de câbles, pose de tableaux modulaires et conformité Senelec.",
-    avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300&auto=format&fit=crop&q=80",
+    avatar: "./assets/workers/w8.jpg",
     portfolio: []
   }
 ];
@@ -345,6 +345,17 @@ if (localStorage.getItem('batpro_version') !== APP_VERSION) {
 }
 
 let workers = JSON.parse(localStorage.getItem('batpro_workers') || 'null') || JSON.parse(JSON.stringify(DEFAULT_WORKERS));
+let workersMigrated = false;
+workers.forEach(w => {
+  const def = DEFAULT_WORKERS.find(d => d.id === w.id);
+  if (def && (!w.avatar || w.avatar.includes('images.unsplash.com'))) {
+    w.avatar = def.avatar;
+    workersMigrated = true;
+  }
+});
+if (workersMigrated) {
+  localStorage.setItem('batpro_workers', JSON.stringify(workers));
+}
 let chantiers = JSON.parse(localStorage.getItem('batpro_chantiers') || 'null') || JSON.parse(JSON.stringify(DEFAULT_CHANTIERS));
 let contracts = JSON.parse(localStorage.getItem('batpro_contracts') || 'null') || JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
 let cleaningBookings = JSON.parse(localStorage.getItem('batpro_cleaning_bookings') || '[]');
