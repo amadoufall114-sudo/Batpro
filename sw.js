@@ -1,5 +1,5 @@
 // Service Worker pour Batpro Sénégal PWA (Offline-First pour Assets Locaux & Cache CDN)
-const CACHE_NAME = 'batpro-senegal-v9';
+const CACHE_NAME = 'batpro-senegal-v10';
 const ASSETS = [
   './',
   './index.html',

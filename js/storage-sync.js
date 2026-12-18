@@ -144,7 +144,10 @@ const BatproCloud = {
     return {
       url: (localStorage.getItem('batpro_supabase_url') || '').replace(/\/+$/, ''),
       anonKey: localStorage.getItem('batpro_supabase_key') || '',
-      paymentEndpoint: (localStorage.getItem('batpro_payment_endpoint') || '').trim()
+      paymentEndpoint: (localStorage.getItem('batpro_payment_endpoint') || '').trim(),
+      stripeLink: (localStorage.getItem('batpro_stripe_link') || '').trim(),
+      wavePayLink: (localStorage.getItem('batpro_wave_link') || '').trim(),
+      omPayLink: (localStorage.getItem('batpro_om_link') || '').trim()
     };
   },
 
@@ -450,14 +453,39 @@ const BatproCloud = {
     }
   },
 
+  async createProCheckout(contact, planType, amountFcfa, payMethod, returnUrl) {
+    const cfg = this.getConfig();
+    if (!cfg.paymentEndpoint) {
+      return { ok: false, noEndpoint: true, message: "Endpoint serveur non configuré." };
+    }
+    try {
+      const res = await fetch(cfg.paymentEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_checkout',
+          phone: contact,
+          transactionRef: '',
+          planType,
+          amountFcfa,
+          payMethod,
+          returnUrl
+        })
+      });
+      return await res.json();
+    } catch (err) {
+      return { ok: false, message: String(err) };
+    }
+  },
+
   async verifyProSubscription(phone, txRef, planType, amountFcfa, payMethod) {
     const cfg = this.getConfig();
-    // 1. Endpoint Edge Function personnalisé (PayDunya / Wave API) si configuré
+    // 1. Endpoint Edge Function personnalisé (PayDunya / Wave / Stripe API) si configuré
     if (cfg.paymentEndpoint) {
       const res = await fetch(cfg.paymentEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, transactionRef: txRef, planType, amountFcfa, payMethod })
+        body: JSON.stringify({ action: 'verify', phone, transactionRef: txRef, planType, amountFcfa, payMethod })
       });
       return await res.json();
     }

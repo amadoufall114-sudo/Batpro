@@ -266,10 +266,79 @@ function shareCleanDevisWhatsapp() {
 }
 
 // ---------------------------------------------------------------------------
-// 2. MONÉTISATION BATPRO PRO (VÉRIFICATION SERVEUR PAYDUNYA / SUPABASE + MODE DÉMO HONNÊTE)
+// 2. MONÉTISATION BATPRO PRO (WAVE / ORANGE MONEY VIA PAYDUNYA + STRIPE + DÉMO)
 // ---------------------------------------------------------------------------
 let selectedProPlanType = 'mensuel';
 let selectedProPlanAmount = 2000;
+
+const PRO_METHOD_META = {
+  Wave: {
+    contactLabel: 'Votre numéro mobile sénégalais *',
+    contactPlaceholder: 'Ex: 77 123 45 67',
+    txPlaceholder: 'Ex: TX-WAVE-89412',
+    btnLabel: 'Payer via Wave',
+    btnClass: 'w-full py-2.5 px-3 rounded-xl font-bold bg-gradient-to-r from-sky-500 to-cyan-600 hover:opacity-95 text-white transition shadow-lg flex items-center justify-center gap-2 text-xs',
+    hintClass: 'bg-sky-950/40 border border-sky-500/30 rounded-xl px-3 py-2 text-[11px] text-sky-200 leading-relaxed',
+    hintHtml: '📱 <strong>Wave Sénégal :</strong> paiement rapide via lien Wave Business ou PayDunya avec confirmation automatique.',
+    activeBorder: 'border-2 border-sky-400'
+  },
+  OrangeMoney: {
+    contactLabel: 'Votre numéro mobile sénégalais *',
+    contactPlaceholder: 'Ex: 77 123 45 67',
+    txPlaceholder: 'Ex: OM-241218-9921',
+    btnLabel: 'Payer via Orange Money',
+    btnClass: 'w-full py-2.5 px-3 rounded-xl font-bold bg-gradient-to-r from-orange-500 to-amber-600 hover:opacity-95 text-white transition shadow-lg flex items-center justify-center gap-2 text-xs',
+    hintClass: 'bg-amber-950/40 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 leading-relaxed',
+    hintHtml: '🟠 <strong>Orange Money Sénégal :</strong> validation par lien PayDunya / Orange Money ou saisie du code de transaction.',
+    activeBorder: 'border-2 border-amber-400'
+  },
+  Stripe: {
+    contactLabel: 'E-mail ou téléphone (reçu Stripe) *',
+    contactPlaceholder: 'Ex: client@exemple.com ou +33 6 12 34 56 78',
+    txPlaceholder: 'Ex: cs_live_... ou pi_3Q...',
+    btnLabel: 'Payer par Carte (Stripe)',
+    btnClass: 'w-full py-2.5 px-3 rounded-xl font-bold bg-gradient-to-r from-indigo-500 to-violet-600 hover:opacity-95 text-white transition shadow-lg flex items-center justify-center gap-2 text-xs',
+    hintClass: 'bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-2 text-[11px] text-indigo-200 leading-relaxed',
+    hintHtml: '💳 <strong>Stripe (Visa, Mastercard, Apple Pay) :</strong> idéal pour la diaspora et les paiements par carte bancaire.',
+    activeBorder: 'border-2 border-indigo-400'
+  }
+};
+
+function getSelectedProPayMethod() {
+  const checked = document.querySelector('input[name="proPayMethod"]:checked');
+  return checked ? checked.value : 'Wave';
+}
+
+function onProPayMethodChange(method) {
+  const meta = PRO_METHOD_META[method] || PRO_METHOD_META.Wave;
+  const contactLabel = document.getElementById('proContactLabel');
+  const phoneInput = document.getElementById('proPhoneInput');
+  const txInput = document.getElementById('proTxRefInput');
+  const btn = document.getElementById('proCheckoutBtn');
+  const btnLabel = document.getElementById('proCheckoutBtnLabel');
+  const hintBox = document.getElementById('proMethodHintBox');
+
+  if (contactLabel) contactLabel.textContent = meta.contactLabel;
+  if (phoneInput) phoneInput.placeholder = meta.contactPlaceholder;
+  if (txInput) txInput.placeholder = meta.txPlaceholder;
+  if (btn) btn.className = meta.btnClass;
+  if (btnLabel) btnLabel.textContent = meta.btnLabel;
+  if (hintBox) {
+    hintBox.className = meta.hintClass;
+    hintBox.innerHTML = meta.hintHtml;
+  }
+
+  ['Wave', 'OrangeMoney', 'Stripe'].forEach((m) => {
+    const labelEl = document.getElementById('proMethodLabel-' + m);
+    if (!labelEl) return;
+    labelEl.classList.remove('border-2', 'border-sky-400', 'border-amber-400', 'border-indigo-400', 'border', 'border-sky-500/40', 'border-amber-500/40', 'border-indigo-500/40');
+    if (m === method) {
+      meta.activeBorder.split(' ').forEach(c => labelEl.classList.add(c));
+    } else {
+      labelEl.classList.add('border', m === 'Wave' ? 'border-sky-500/40' : (m === 'OrangeMoney' ? 'border-amber-500/40' : 'border-indigo-500/40'));
+    }
+  });
+}
 
 function openProModal() {
   updateProUIState();
@@ -301,29 +370,118 @@ function updateProUIState() {
   }
   if (statusHint) {
     const cfg = BatproCloud.getConfig();
+    const hasDirectLinks = Boolean(cfg.stripeLink || cfg.wavePayLink || cfg.omPayLink);
     if (cfg.paymentEndpoint || BatproCloud.isConfigured()) {
-      statusHint.innerHTML = `<span class="text-emerald-400 font-bold">🛡️ Vérification serveur active :</span> saisissez votre numéro et la référence de transaction Wave/OM pour valider votre abonnement.`;
+      statusHint.innerHTML = `<span class="text-emerald-400 font-bold">🛡️ Paiement serveur actif :</span> payez en 1 clic (Wave, Orange Money, Stripe) ou vérifiez votre référence de transaction.`;
+    } else if (hasDirectLinks) {
+      statusHint.innerHTML = `<span class="text-sky-400 font-bold">🔗 Liens marchands directs actifs :</span> cliquez sur <strong>Payer</strong> pour régler via votre lien configuré, puis validez.`;
     } else {
-      statusHint.innerHTML = `<span class="text-amber-400 font-bold">ℹ️ Aucun serveur de paiement connecté :</span> vous pouvez activer l'aperçu <strong>Mode Démo Local</strong> pour tester les fonctions PRO sur cet appareil.`;
+      statusHint.innerHTML = `<span class="text-amber-400 font-bold">ℹ️ Aucun serveur ou lien configuré :</span> connectez PayDunya/Stripe dans ⚙️ Paramètres ou testez avec le <strong>Mode Démo Local</strong>.`;
     }
   }
+  onProPayMethodChange(getSelectedProPayMethod());
+}
+
+async function startProCheckout() {
+  const contact = document.getElementById('proPhoneInput').value.trim();
+  const method = getSelectedProPayMethod();
+
+  if (!contact) {
+    alert(method === 'Stripe'
+      ? "Veuillez renseigner votre e-mail ou téléphone pour le reçu Stripe."
+      : "Veuillez renseigner votre numéro de téléphone mobile sénégalais.");
+    return;
+  }
+
+  const cfg = BatproCloud.getConfig();
+  const baseReturnUrl = window.location.href.split('?')[0].split('#')[0];
+
+  // 1. Parcours lien marchand direct configuré sans serveur (ou sans endpoint)
+  if (!cfg.paymentEndpoint) {
+    const directUrl = method === 'Stripe'
+      ? cfg.stripeLink
+      : (method === 'Wave' ? cfg.wavePayLink : cfg.omPayLink);
+
+    if (directUrl) {
+      let targetUrl = directUrl;
+      if (method === 'Stripe' && targetUrl.startsWith('http')) {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const refId = `BATPRO_${selectedProPlanType.toUpperCase()}_${Date.now()}`;
+        targetUrl += `${sep}client_reference_id=${encodeURIComponent(refId)}`;
+        if (contact.includes('@')) {
+          targetUrl += `&prefilled_email=${encodeURIComponent(contact)}`;
+        }
+        const txInput = document.getElementById('proTxRefInput');
+        if (txInput) txInput.value = refId;
+      }
+
+      if (targetUrl.startsWith('http')) {
+        window.open(targetUrl, '_blank', 'noopener');
+        alert(`🔗 Page de paiement ${method} ouverte (${selectedProPlanAmount.toLocaleString('fr-FR')} FCFA).\n\nUne fois le règlement effectué, saisissez la référence reçue puis cliquez sur « Vérifier & Activer PRO ».`);
+      } else {
+        // Code USSD Orange Money (#144#...)
+        alert(`🟠 Paiement Orange Money (${selectedProPlanAmount.toLocaleString('fr-FR')} FCFA)\n\nComposez le code marchand : ${targetUrl}\nPuis saisissez votre référence de transaction SMS et cliquez sur « Vérifier & Activer PRO ».`);
+      }
+      return;
+    }
+
+    alert(`ℹ️ Aucun lien ou serveur ${method} n'est encore configuré.\n\nAllez dans ⚙️ Paramètres pour ajouter votre URL Edge Function (PayDunya / Stripe) ou vos liens directs Wave / Orange Money / Stripe, ou cliquez sur « Mode Démo Local » pour tester maintenant.`);
+    return;
+  }
+
+  // 2. Parcours Checkout serveur (Supabase Edge Function -> PayDunya Wave/OM ou Stripe Checkout)
+  const btn = document.getElementById('proCheckoutBtn');
+  const btnLabel = document.getElementById('proCheckoutBtnLabel');
+  const previousLabel = btnLabel ? btnLabel.textContent : '';
+  if (btn) btn.disabled = true;
+  if (btnLabel) btnLabel.textContent = 'Création session...';
+
+  const result = await BatproCloud.createProCheckout(
+    contact,
+    selectedProPlanType,
+    selectedProPlanAmount,
+    method,
+    baseReturnUrl
+  );
+
+  if (btn) btn.disabled = false;
+  if (btnLabel) btnLabel.textContent = previousLabel;
+
+  if (result && result.ok && result.checkoutUrl) {
+    if (result.transactionRef) {
+      localStorage.setItem('batpro_pending_tx', JSON.stringify({
+        ref: result.transactionRef,
+        contact,
+        planType: selectedProPlanType,
+        amount: selectedProPlanAmount,
+        method
+      }));
+      const txInput = document.getElementById('proTxRefInput');
+      if (txInput) txInput.value = result.transactionRef;
+    }
+    window.location.href = result.checkoutUrl;
+    return;
+  }
+
+  alert(`⚠️ Impossible d'ouvrir le paiement ${method} : ${result?.message || 'Vérifiez la configuration PayDunya / Stripe sur votre Edge Function.'}`);
 }
 
 async function confirmProSubscription() {
   const phone = document.getElementById('proPhoneInput').value.trim();
   const txRef = (document.getElementById('proTxRefInput')?.value || '').trim();
-  const checkedMethod = document.querySelector('input[name="proPayMethod"]:checked');
-  const method = checkedMethod ? checkedMethod.value : 'Wave';
+  const method = getSelectedProPayMethod();
 
   if (!phone) {
-    alert("Veuillez renseigner votre numéro de téléphone mobile sénégalais.");
+    alert(method === 'Stripe'
+      ? "Veuillez renseigner votre e-mail ou téléphone pour le reçu Stripe."
+      : "Veuillez renseigner votre numéro de téléphone mobile sénégalais.");
     return;
   }
 
   const cfg = BatproCloud.getConfig();
   if (cfg.paymentEndpoint || BatproCloud.isConfigured()) {
     if (!txRef) {
-      alert("Veuillez saisir la référence de transaction Wave / Orange Money (ou utilisez le bouton Aperçu Démo Local).");
+      alert(`Veuillez saisir la référence de transaction ${method} (ou cliquez d'abord sur « ${PRO_METHOD_META[method]?.btnLabel || 'Payer'} »).`);
       return;
     }
     const result = await BatproCloud.verifyProSubscription(phone, txRef, selectedProPlanType, selectedProPlanAmount, method);
@@ -332,6 +490,7 @@ async function confirmProSubscription() {
       proSubscriptionMode = 'verified';
       localStorage.setItem('batpro_is_pro', 'true');
       localStorage.setItem('batpro_pro_mode', 'verified');
+      localStorage.removeItem('batpro_pending_tx');
       updateProUIState();
       alert(`✅ Paiement confirmé par le serveur (${selectedProPlanAmount.toLocaleString('fr-FR')} FCFA via ${method}). Votre licence Batpro PRO Certifié est active !`);
       closeProModal();
@@ -343,13 +502,53 @@ async function confirmProSubscription() {
   }
 }
 
-function activateProDemoMode(phone = '', method = 'Wave') {
+async function handlePaymentReturnFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get('payment_status');
+  const sessionId = params.get('session_id') || params.get('tx_ref') || params.get('token');
+  if (!status && !sessionId) return;
+
+  if (status === 'cancel') {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    alert("ℹ️ Paiement annulé. Vous pouvez réessayer à tout moment depuis Batpro PRO.");
+    return;
+  }
+
+  if (status === 'success' || sessionId) {
+    let pending = null;
+    try {
+      pending = JSON.parse(localStorage.getItem('batpro_pending_tx') || 'null');
+    } catch {}
+    const txRef = sessionId || pending?.ref || '';
+    const method = params.get('method') || pending?.method || 'Stripe';
+    const contact = pending?.contact || 'Client PRO';
+    const planType = pending?.planType || selectedProPlanType;
+    const amount = pending?.amount || selectedProPlanAmount;
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    if (txRef && (BatproCloud.getConfig().paymentEndpoint || BatproCloud.isConfigured())) {
+      const result = await BatproCloud.verifyProSubscription(contact, txRef, planType, amount, method);
+      if (result && result.verified) {
+        isUserPro = true;
+        proSubscriptionMode = 'verified';
+        localStorage.setItem('batpro_is_pro', 'true');
+        localStorage.setItem('batpro_pro_mode', 'verified');
+        localStorage.removeItem('batpro_pending_tx');
+        updateProUIState();
+        alert(`✅ Paiement ${method} confirmé automatiquement ! Votre licence Batpro PRO Certifié est active.`);
+      }
+    }
+  }
+}
+
+function activateProDemoMode(phone = '', method = getSelectedProPayMethod()) {
   isUserPro = true;
   proSubscriptionMode = 'demo';
   localStorage.setItem('batpro_is_pro', 'true');
   localStorage.setItem('batpro_pro_mode', 'demo');
   updateProUIState();
-  alert(`🧪 Mode Aperçu / Démo PRO activé localement (${phone || 'Test appareil'} - ${method}).\n\nRemarque : Pour encaisser de vrais paiements clients, connectez Supabase & l'Edge Function PayDunya dans Paramètres.`);
+  alert(`🧪 Mode Aperçu / Démo PRO activé localement (${phone || 'Test appareil'} - ${method}).\n\nRemarque : Pour encaisser de vrais paiements clients, connectez PayDunya / Stripe dans Paramètres.`);
   closeProModal();
 }
 
@@ -1085,6 +1284,9 @@ function openConfigModal() {
   if (document.getElementById('supabaseUrlInput')) document.getElementById('supabaseUrlInput').value = cfg.url;
   if (document.getElementById('supabaseAnonKeyInput')) document.getElementById('supabaseAnonKeyInput').value = cfg.anonKey;
   if (document.getElementById('paymentEndpointInput')) document.getElementById('paymentEndpointInput').value = cfg.paymentEndpoint;
+  if (document.getElementById('stripeLinkInput')) document.getElementById('stripeLinkInput').value = cfg.stripeLink;
+  if (document.getElementById('wavePayLinkInput')) document.getElementById('wavePayLinkInput').value = cfg.wavePayLink;
+  if (document.getElementById('omPayLinkInput')) document.getElementById('omPayLinkInput').value = cfg.omPayLink;
   updateCloudStatusUI();
   document.getElementById('configModal').classList.remove('hidden');
 }
@@ -1109,22 +1311,24 @@ function saveCloudConfig(showAlert = true) {
   const urlEl = document.getElementById('supabaseUrlInput');
   const keyEl = document.getElementById('supabaseAnonKeyInput');
   const payEl = document.getElementById('paymentEndpointInput');
+  const stripeEl = document.getElementById('stripeLinkInput');
+  const waveEl = document.getElementById('wavePayLinkInput');
+  const omEl = document.getElementById('omPayLinkInput');
 
-  if (urlEl) {
-    const val = urlEl.value.trim();
-    if (val) localStorage.setItem('batpro_supabase_url', val);
-    else localStorage.removeItem('batpro_supabase_url');
-  }
-  if (keyEl) {
-    const val = keyEl.value.trim();
-    if (val) localStorage.setItem('batpro_supabase_key', val);
-    else localStorage.removeItem('batpro_supabase_key');
-  }
-  if (payEl) {
-    const val = payEl.value.trim();
-    if (val) localStorage.setItem('batpro_payment_endpoint', val);
-    else localStorage.removeItem('batpro_payment_endpoint');
-  }
+  const fieldMap = [
+    [urlEl, 'batpro_supabase_url'],
+    [keyEl, 'batpro_supabase_key'],
+    [payEl, 'batpro_payment_endpoint'],
+    [stripeEl, 'batpro_stripe_link'],
+    [waveEl, 'batpro_wave_link'],
+    [omEl, 'batpro_om_link']
+  ];
+  fieldMap.forEach(([el, storageKey]) => {
+    if (!el) return;
+    const val = el.value.trim();
+    if (val) localStorage.setItem(storageKey, val);
+    else localStorage.removeItem(storageKey);
+  });
 
   updateCloudStatusUI();
   updateProUIState();
@@ -1186,6 +1390,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateGlobalFlashStats();
   updateProUIState();
   updateCloudStatusUI();
+  await handlePaymentReturnFromUrl();
 
   if (BatproCloud.isConfigured() && navigator.onLine) {
     const res = await BatproCloud.pullAll();

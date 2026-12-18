@@ -44,9 +44,9 @@ Batpro/
 3. Dans Batpro, cliquez sur ⚙️ **Paramètres** (ou sur le badge `Mode Local` en haut de l'écran) et saisissez votre **URL Supabase** + **Anon Key**, puis cliquez sur **Tester & Synchroniser**.
 4. Désormais, chaque photo (compressée automatiquement), pointage, stock ou contrat saisi sur le chantier est consultable en direct par le propriétaire via son code secret (`ALMADIES-7782`, etc.).
 
-### Encaissement Réel Wave / Orange Money (Batpro PRO)
-1. Déployez la fonction `supabase/functions/verify-payment/index.ts` avec vos clés marchandes **PayDunya** (`PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_TOKEN`).
-2. Renseignez l'URL de la fonction dans ⚙️ **Paramètres → Endpoint Paiement**.
+### Encaissement Réel Wave / Orange Money & Stripe (Batpro PRO)
+1. **Via liens directs (zéro serveur)** : dans ⚙️ **Paramètres → Liens Paiement Directs**, renseignez vos liens **Stripe Payment Link** (`https://buy.stripe.com/...`), **Wave Business** et/ou **Orange Money**.
+2. **Via serveur vérifié (PayDunya + Stripe Checkout)** : déployez `supabase/functions/verify-payment/index.ts` avec vos clés **PayDunya** (`PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_TOKEN`) pour Wave/OM et/ou **Stripe** (`STRIPE_SECRET_KEY`) pour les cartes bancaires diaspora, puis renseignez l'URL dans ⚙️ **Paramètres → Endpoint Paiement**.
 3. Sans serveur connecté, un bouton **Mode Démo Local** clairement identifié permet de tester les options PRO sur l'appareil.
 
 ---
