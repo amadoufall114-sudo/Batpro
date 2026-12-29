@@ -716,13 +716,13 @@ function updateCloudStatusUI() {
 
   if (badge) {
     if (configured && online) {
-      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition';
+      badge.className = 'hidden md:flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition whitespace-nowrap';
       badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${authed ? 'En ligne (Connecté)' : 'Base en ligne'}`;
     } else if (configured && !online) {
-      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5 cursor-pointer';
+      badge.className = 'hidden md:flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 items-center gap-1.5 cursor-pointer whitespace-nowrap';
       badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Hors-ligne';
     } else {
-      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5 cursor-pointer hover:bg-amber-100 transition';
+      badge.className = 'hidden md:flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 items-center gap-1.5 cursor-pointer hover:bg-amber-100 transition whitespace-nowrap';
       badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Aperçu local';
     }
   }
