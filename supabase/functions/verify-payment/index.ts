@@ -297,7 +297,7 @@ serve(async (req) => {
         .eq("status", "paid")
         .maybeSingle();
 
-      if (existing) {
+      if (existing && (!existing.expires_at || new Date(existing.expires_at) > new Date())) {
         return jsonResponse({ verified: true, plan: existing.plan_type, expiresAt: existing.expires_at });
       }
     }

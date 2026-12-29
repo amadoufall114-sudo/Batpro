@@ -1,5 +1,5 @@
 // ============================================================================
-// BATPRO SÉNÉGAL - STOCKAGE MÉDIAS (COMPRESSION + INDEXEDDB) & CLOUD SYNC
+// BATPRO SÉNÉGAL - STOCKAGE MÉDIAS (COMPRESSION + INDEXEDDB), AUTH & CLOUD SYNC
 // ============================================================================
 
 const MEDIA_DB_NAME = 'BatproMediaDB';
@@ -56,7 +56,7 @@ function dataUrlToBlob(dataUrl) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. INDEXEDDB MÉDIA STORE (ÉVITE DE SATURER LOCALSTORAGE À 5 MO)
+// 2. INDEXEDDB MÉDIA STORE
 // ---------------------------------------------------------------------------
 function openMediaDB() {
   return new Promise((resolve, reject) => {
@@ -96,7 +96,7 @@ async function saveMediaLocally(dataUrl, prefix = 'img') {
 
 async function resolveMediaSrc(ref) {
   if (!ref) return '';
-  if (!ref.startsWith('idb://')) return ref;
+  if (!ref.startsWith('idb://')) return sanitizeUrl(ref);
   if (mediaMemoryCache[ref]) return mediaMemoryCache[ref];
   try {
     const db = await openMediaDB();
@@ -114,13 +114,14 @@ async function resolveMediaSrc(ref) {
 }
 
 async function persistPhotoAsset(file, folder = 'logs', maxDim = 1024) {
+  if (file && file.size > 10 * 1024 * 1024) {
+    throw new Error("Image trop volumineuse (10 Mo max avant compression).");
+  }
   const compressedDataUrl = await compressImageFile(file, maxDim, 0.72);
-  // Si Supabase Cloud est configuré, tenter l'upload Storage pour partage multi-appareils
-  if (BatproCloud.isConfigured()) {
+  if (BatproCloud.isConfigured() && BatproCloud.isAuthenticated()) {
     const uploadedUrl = await BatproCloud.uploadPhoto(compressedDataUrl, folder);
     if (uploadedUrl) return uploadedUrl;
   }
-  // Sinon stockage haute capacité dans IndexedDB
   return await saveMediaLocally(compressedDataUrl, folder);
 }
 
@@ -137,17 +138,19 @@ function hydrateMediaImages(rootEl = document) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. COUCHE SYNCHRONISATION CLOUD SUPABASE (REST API ZERO-DEPENDENCY)
+// 3. COUCHE CLOUD SUPABASE + AUTHENTIFICATION SÉCURISÉE (RLS STRICT)
 // ---------------------------------------------------------------------------
 const BatproCloud = {
   getConfig() {
+    const env = window.BATPRO_ENV || {};
     return {
-      url: (localStorage.getItem('batpro_supabase_url') || '').replace(/\/+$/, ''),
-      anonKey: localStorage.getItem('batpro_supabase_key') || '',
-      paymentEndpoint: (localStorage.getItem('batpro_payment_endpoint') || '').trim(),
-      stripeLink: (localStorage.getItem('batpro_stripe_link') || '').trim(),
-      wavePayLink: (localStorage.getItem('batpro_wave_link') || '').trim(),
-      omPayLink: (localStorage.getItem('batpro_om_link') || '').trim()
+      url: (env.SUPABASE_URL || localStorage.getItem('batpro_supabase_url') || '').replace(/\/+$/, ''),
+      anonKey: (env.SUPABASE_ANON_KEY || localStorage.getItem('batpro_supabase_key') || '').trim(),
+      paymentEndpoint: (env.PAYMENT_ENDPOINT || localStorage.getItem('batpro_payment_endpoint') || '').trim(),
+      stripeLink: (env.STRIPE_LINK || localStorage.getItem('batpro_stripe_link') || '').trim(),
+      wavePayLink: (env.WAVE_LINK || localStorage.getItem('batpro_wave_link') || '').trim(),
+      omPayLink: (env.OM_LINK || localStorage.getItem('batpro_om_link') || '').trim(),
+      fromGlobalEnv: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY)
     };
   },
 
@@ -156,29 +159,140 @@ const BatproCloud = {
     return Boolean(cfg.url && cfg.anonKey);
   },
 
+  getAuthSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem('batpro_auth_session') || 'null');
+      if (s && s.access_token && s.user) return s;
+    } catch {}
+    return null;
+  },
+
+  saveAuthSession(sessionData) {
+    if (!sessionData || !sessionData.access_token) {
+      localStorage.removeItem('batpro_auth_session');
+      return;
+    }
+    const expiresAtMs = sessionData.expires_at
+      ? sessionData.expires_at * 1000
+      : Date.now() + (sessionData.expires_in || 3600) * 1000;
+    localStorage.setItem('batpro_auth_session', JSON.stringify({
+      access_token: sessionData.access_token,
+      refresh_token: sessionData.refresh_token || '',
+      expires_at_ms: expiresAtMs,
+      user: sessionData.user || null
+    }));
+  },
+
+  isAuthenticated() {
+    const s = this.getAuthSession();
+    return Boolean(s && s.access_token && (!s.expires_at_ms || s.expires_at_ms > Date.now() + 10000));
+  },
+
+  getCurrentUser() {
+    const s = this.getAuthSession();
+    return s ? s.user : null;
+  },
+
   headers(extra = {}) {
     const cfg = this.getConfig();
+    const session = this.getAuthSession();
+    const token = (session && session.access_token) ? session.access_token : cfg.anonKey;
     return {
       'apikey': cfg.anonKey,
-      'Authorization': `Bearer ${cfg.anonKey}`,
+      'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
       ...extra
     };
   },
 
-  async uploadPhoto(dataUrl, folder = 'chantiers') {
-    if (!this.isConfigured()) return null;
+  async ensureValidSession() {
     const cfg = this.getConfig();
+    const session = this.getAuthSession();
+    if (!cfg.url || !cfg.anonKey || !session) return false;
+    if (session.expires_at_ms && session.expires_at_ms > Date.now() + 30000) return true;
+    if (!session.refresh_token) {
+      this.saveAuthSession(null);
+      return false;
+    }
+    try {
+      const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      if (!res.ok) {
+        this.saveAuthSession(null);
+        return false;
+      }
+      const data = await res.json();
+      this.saveAuthSession(data);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  async signUp(email, password) {
+    const cfg = this.getConfig();
+    if (!this.isConfigured()) return { ok: false, message: "Supabase n'est pas encore configuré." };
+    const res = await fetch(`${cfg.url}/auth/v1/signup`, {
+      method: 'POST',
+      headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return { ok: false, message: data.msg || data.error_description || data.message || "Erreur d'inscription." };
+    if (data.access_token) this.saveAuthSession(data);
+    return { ok: true, needsEmailConfirm: !data.access_token, user: data.user };
+  },
+
+  async signIn(email, password) {
+    const cfg = this.getConfig();
+    if (!this.isConfigured()) return { ok: false, message: "Supabase n'est pas encore configuré." };
+    const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      return { ok: false, message: data.error_description || data.msg || "Identifiants invalides." };
+    }
+    this.saveAuthSession(data);
+    return { ok: true, user: data.user };
+  },
+
+  async signOut() {
+    const cfg = this.getConfig();
+    const session = this.getAuthSession();
+    if (cfg.url && cfg.anonKey && session?.access_token) {
+      try {
+        await fetch(`${cfg.url}/auth/v1/logout`, {
+          method: 'POST',
+          headers: this.headers()
+        });
+      } catch {}
+    }
+    this.saveAuthSession(null);
+  },
+
+  async uploadPhoto(dataUrl, folder = 'chantiers') {
+    if (!this.isConfigured() || !this.isAuthenticated()) return null;
+    await this.ensureValidSession();
+    const cfg = this.getConfig();
+    const session = this.getAuthSession();
+    if (!session?.access_token) return null;
     try {
       const blob = dataUrlToBlob(dataUrl);
-      const filePath = `${folder}/${Date.now()}_${Math.floor(Math.random() * 10000)}.jpg`;
+      const userPrefix = session.user?.id ? `${session.user.id}/` : '';
+      const filePath = `${folder}/${userPrefix}${Date.now()}_${Math.floor(Math.random() * 10000)}.jpg`;
       const res = await fetch(`${cfg.url}/storage/v1/object/chantier-photos/${filePath}`, {
         method: 'POST',
         headers: {
           'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'image/jpeg',
-          'x-upsert': 'true'
+          'x-upsert': 'false'
         },
         body: blob
       });
@@ -191,29 +305,33 @@ const BatproCloud = {
   },
 
   mapWorkerToDb(w) {
-    return {
+    const user = this.getCurrentUser();
+    const record = {
       id: w.id,
       name: w.name,
       role: w.role,
       phone: w.phone,
       rate: Number(w.rate) || 8000,
       zone: w.zone,
-      exp: Number(w.exp) || 3,
+      exp: Number(w.exp) || 0,
       is_available: Boolean(w.isAvailable),
-      rating: w.rating || 4.8,
-      reviews_count: w.reviewsCount || 0,
+      is_verified: false,
       payment_pref: w.paymentPref || 'Wave',
       equip: w.equip || '',
       desc: w.desc || '',
-      avatar: (w.avatar && !w.avatar.startsWith('idb://')) ? w.avatar : '',
-      portfolio: (w.portfolio || []).filter(p => !p.startsWith('idb://')),
+      avatar: (w.avatar && !w.avatar.startsWith('idb://') && !w.avatar.startsWith('./assets/')) ? w.avatar : '',
+      portfolio: (w.portfolio || []).filter(p => typeof p === 'string' && p.startsWith('http')),
+      status: 'active',
       updated_at: new Date().toISOString()
     };
+    if (user?.id) record.owner_id = user.id;
+    return record;
   },
 
   mapWorkerFromDb(row) {
     return {
       id: row.id,
+      ownerId: row.owner_id || null,
       name: row.name,
       role: row.role,
       phone: row.phone,
@@ -221,23 +339,24 @@ const BatproCloud = {
       zone: row.zone,
       exp: row.exp,
       isAvailable: row.is_available,
-      rating: row.rating,
-      reviewsCount: row.reviews_count,
+      isVerified: Boolean(row.is_verified),
+      isSample: false,
       paymentPref: row.payment_pref,
       equip: row.equip,
       desc: row.desc,
-      avatar: row.avatar,
+      avatar: row.avatar || './assets/workers/w1.jpg',
       portfolio: row.portfolio || []
     };
   },
 
   mapChantierToDb(c) {
-    return {
+    const user = this.getCurrentUser();
+    const record = {
       id: c.id,
       title: c.title,
       client: c.client,
       client_phone: c.clientPhone || '',
-      client_code: c.clientCode || '',
+      client_code: c.clientCode || generateSecureClientCode('BT'),
       zone: c.zone,
       budget: Number(c.budget) || 0,
       spent: Number(c.spent) || 0,
@@ -253,15 +372,18 @@ const BatproCloud = {
       contracts: c.contracts || [],
       updated_at: new Date().toISOString()
     };
+    if (user?.id) record.owner_id = user.id;
+    return record;
   },
 
   mapChantierFromDb(row) {
     return {
       id: row.id,
+      ownerId: row.owner_id || null,
       title: row.title,
       client: row.client,
-      clientPhone: row.client_phone,
-      clientCode: row.client_code,
+      clientPhone: row.client_phone || '',
+      clientCode: row.client_code || '',
       zone: row.zone,
       budget: Number(row.budget) || 0,
       spent: Number(row.spent) || 0,
@@ -279,7 +401,8 @@ const BatproCloud = {
   },
 
   mapContractToDb(ctr) {
-    return {
+    const user = this.getCurrentUser();
+    const record = {
       id: ctr.id,
       ref: ctr.ref,
       type: ctr.type,
@@ -303,6 +426,8 @@ const BatproCloud = {
       clauses: ctr.clauses || '',
       updated_at: new Date().toISOString()
     };
+    if (user?.id) record.owner_id = user.id;
+    return record;
   },
 
   mapContractFromDb(row) {
@@ -331,13 +456,15 @@ const BatproCloud = {
     };
   },
 
-  async upsert(table, payload) {
+  async upsert(table, payload, useMerge = true) {
     if (!this.isConfigured()) return false;
+    await this.ensureValidSession();
     const cfg = this.getConfig();
     try {
+      const prefer = useMerge ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal';
       const res = await fetch(`${cfg.url}/rest/v1/${table}`, {
         method: 'POST',
-        headers: this.headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        headers: this.headers({ 'Prefer': prefer }),
         body: JSON.stringify(payload)
       });
       return res.ok;
@@ -346,8 +473,25 @@ const BatproCloud = {
     }
   },
 
+  async updateRow(table, id, patch) {
+    if (!this.isConfigured() || !this.isAuthenticated()) return false;
+    await this.ensureValidSession();
+    const cfg = this.getConfig();
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: this.headers({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify(patch)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
   async remove(table, id) {
-    if (!this.isConfigured()) return false;
+    if (!this.isConfigured() || !this.isAuthenticated()) return false;
+    await this.ensureValidSession();
     const cfg = this.getConfig();
     try {
       const res = await fetch(`${cfg.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
@@ -360,44 +504,65 @@ const BatproCloud = {
     }
   },
 
-  async pullAll() {
+  async pullPublicWorkers() {
     if (!this.isConfigured()) return { ok: false, reason: 'not_configured' };
     const cfg = this.getConfig();
     try {
-      const [wRes, cRes, ctrRes] = await Promise.all([
-        fetch(`${cfg.url}/rest/v1/workers?select=*`, { headers: this.headers() }),
-        fetch(`${cfg.url}/rest/v1/chantiers?select=*`, { headers: this.headers() }),
-        fetch(`${cfg.url}/rest/v1/contracts?select=*`, { headers: this.headers() })
-      ]);
-
-      if (!wRes.ok || !cRes.ok || !ctrRes.ok) {
-        return { ok: false, reason: 'http_error' };
-      }
-
-      const [wRows, cRows, ctrRows] = await Promise.all([wRes.json(), cRes.json(), ctrRes.json()]);
-
-      if (Array.isArray(wRows) && wRows.length > 0) {
-        workers = wRows.map(this.mapWorkerFromDb);
+      const wRes = await fetch(`${cfg.url}/rest/v1/workers?status=eq.active&select=*&order=updated_at.desc`, {
+        headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
+      });
+      if (!wRes.ok) return { ok: false, reason: 'http_error' };
+      const wRows = await wRes.json();
+      if (Array.isArray(wRows)) {
+        workers = wRows.map(r => this.mapWorkerFromDb(r));
         localStorage.setItem('batpro_workers', JSON.stringify(workers));
       }
-      if (Array.isArray(cRows) && cRows.length > 0) {
-        chantiers = cRows.map(this.mapChantierFromDb);
-        localStorage.setItem('batpro_chantiers', JSON.stringify(chantiers));
-      }
-      if (Array.isArray(ctrRows) && ctrRows.length > 0) {
-        contracts = ctrRows.map(this.mapContractFromDb);
-        localStorage.setItem('batpro_contracts', JSON.stringify(contracts));
-      }
-
-      return { ok: true, counts: { workers: wRows.length, chantiers: cRows.length, contracts: ctrRows.length } };
+      return { ok: true, count: wRows.length };
     } catch (err) {
       return { ok: false, reason: String(err) };
     }
   },
 
+  async pullAll() {
+    if (!this.isConfigured()) return { ok: false, reason: 'not_configured' };
+    const cfg = this.getConfig();
+    const workersRes = await this.pullPublicWorkers();
+    if (!workersRes.ok) return workersRes;
+
+    let cCount = 0;
+    let ctrCount = 0;
+
+    if (await this.ensureValidSession()) {
+      try {
+        const [cRes, ctrRes] = await Promise.all([
+          fetch(`${cfg.url}/rest/v1/chantiers?select=*&order=updated_at.desc`, { headers: this.headers() }),
+          fetch(`${cfg.url}/rest/v1/contracts?select=*&order=updated_at.desc`, { headers: this.headers() })
+        ]);
+        if (cRes.ok) {
+          const cRows = await cRes.json();
+          if (Array.isArray(cRows)) {
+            chantiers = cRows.map(r => this.mapChantierFromDb(r));
+            localStorage.setItem('batpro_chantiers', JSON.stringify(chantiers));
+            cCount = cRows.length;
+          }
+        }
+        if (ctrRes.ok) {
+          const ctrRows = await ctrRes.json();
+          if (Array.isArray(ctrRows)) {
+            contracts = ctrRows.map(r => this.mapContractFromDb(r));
+            localStorage.setItem('batpro_contracts', JSON.stringify(contracts));
+            ctrCount = ctrRows.length;
+          }
+        }
+      } catch {}
+    }
+
+    return { ok: true, counts: { workers: workersRes.count, chantiers: cCount, contracts: ctrCount } };
+  },
+
   async pushAllLocal() {
-    if (!this.isConfigured()) return false;
-    // Upload des photos hors-ligne (idb://) encore en attente avant synchronisation Cloud
+    if (!this.isConfigured() || !this.isAuthenticated()) return false;
+    await this.ensureValidSession();
     for (const c of chantiers) {
       let changed = false;
       for (const log of (c.logs || [])) {
@@ -414,22 +579,10 @@ const BatproCloud = {
       }
       if (changed) localStorage.setItem('batpro_chantiers', JSON.stringify(chantiers));
     }
-    for (const w of workers) {
-      if (w.avatar && w.avatar.startsWith('idb://')) {
-        const dataUrl = await resolveMediaSrc(w.avatar);
-        if (dataUrl && dataUrl.startsWith('data:')) {
-          const cloudUrl = await this.uploadPhoto(dataUrl, 'avatars');
-          if (cloudUrl) {
-            w.avatar = cloudUrl;
-            localStorage.setItem('batpro_workers', JSON.stringify(workers));
-          }
-        }
-      }
-    }
-
-    const okW = await this.upsert('workers', workers.map(w => this.mapWorkerToDb(w)));
-    const okC = await this.upsert('chantiers', chantiers.map(c => this.mapChantierToDb(c)));
-    const okCtr = await this.upsert('contracts', contracts.map(ctr => this.mapContractToDb(ctr)));
+    const realWorkers = workers.filter(w => !w.isSample);
+    const okW = realWorkers.length ? await this.upsert('workers', realWorkers.map(w => this.mapWorkerToDb(w))) : true;
+    const okC = chantiers.length ? await this.upsert('chantiers', chantiers.map(c => this.mapChantierToDb(c))) : true;
+    const okCtr = contracts.length ? await this.upsert('contracts', contracts.map(ctr => this.mapContractToDb(ctr))) : true;
     return okW && okC && okCtr;
   },
 
@@ -439,13 +592,20 @@ const BatproCloud = {
     try {
       const res = await fetch(`${cfg.url}/rest/v1/rpc/get_chantier_by_client_code`, {
         method: 'POST',
-        headers: this.headers(),
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ p_code: code })
       });
       if (!res.ok) return null;
-      const rows = await res.json();
-      if (Array.isArray(rows) && rows.length > 0) {
-        return this.mapChantierFromDb(rows[0]);
+      const row = await res.json();
+      if (row && typeof row === 'object' && row.id) {
+        return this.mapChantierFromDb(row);
+      }
+      if (Array.isArray(row) && row.length > 0) {
+        return this.mapChantierFromDb(row[0]);
       }
       return null;
     } catch {
@@ -456,7 +616,7 @@ const BatproCloud = {
   async createProCheckout(contact, planType, amountFcfa, payMethod, returnUrl) {
     const cfg = this.getConfig();
     if (!cfg.paymentEndpoint) {
-      return { ok: false, noEndpoint: true, message: "Endpoint serveur non configuré." };
+      return { ok: false, noEndpoint: true, message: "Endpoint serveur de paiement non configuré." };
     }
     try {
       const res = await fetch(cfg.paymentEndpoint, {
@@ -480,7 +640,6 @@ const BatproCloud = {
 
   async verifyProSubscription(phone, txRef, planType, amountFcfa, payMethod) {
     const cfg = this.getConfig();
-    // 1. Endpoint Edge Function personnalisé (PayDunya / Wave / Stripe API) si configuré
     if (cfg.paymentEndpoint) {
       const res = await fetch(cfg.paymentEndpoint, {
         method: 'POST',
@@ -489,11 +648,14 @@ const BatproCloud = {
       });
       return await res.json();
     }
-    // 2. Sinon vérification via table Supabase pro_subscriptions via RPC sécurisé
     if (this.isConfigured()) {
       const res = await fetch(`${cfg.url}/rest/v1/rpc/check_pro_status`, {
         method: 'POST',
-        headers: this.headers(),
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ p_phone: phone, p_ref: txRef || '' })
       });
       if (res.ok) {
@@ -501,26 +663,31 @@ const BatproCloud = {
         return { verified: Boolean(isPaid), source: 'supabase_rpc' };
       }
     }
-    return { verified: false, demoOnly: true };
+    return { verified: false, message: "Serveur de vérification paiement non configuré." };
   }
 };
 
-// Helpers unifiés de sauvegarde locale + synchronisation non-bloquante Cloud
-function saveWorkersState(changedWorker = null) {
+// Helpers unifiés de sauvegarde locale + synchronisation Cloud sécurisée
+async function saveWorkersState(changedWorker = null) {
   localStorage.setItem('batpro_workers', JSON.stringify(workers));
-  if (BatproCloud.isConfigured()) {
-    const payload = changedWorker ? BatproCloud.mapWorkerToDb(changedWorker) : workers.map(w => BatproCloud.mapWorkerToDb(w));
-    BatproCloud.upsert('workers', payload);
+  if (BatproCloud.isConfigured() && changedWorker && !changedWorker.isSample) {
+    const payload = BatproCloud.mapWorkerToDb(changedWorker);
+    if (BatproCloud.isAuthenticated()) {
+      await BatproCloud.upsert('workers', payload);
+    } else {
+      // Nouvelle fiche soumise sans compte : INSERT strict (is_verified=false)
+      await BatproCloud.upsert('workers', payload, false);
+    }
   }
 }
 
 function saveChantiersState(changedChantier = null) {
   try {
     localStorage.setItem('batpro_chantiers', JSON.stringify(chantiers));
-  } catch (err) {
-    alert("⚠️ Mémoire navigateur presque pleine. Configurez Supabase Cloud dans Paramètres ou exportez vos données JSON.");
+  } catch {
+    alert("⚠️ Mémoire navigateur presque pleine. Exportez vos données JSON ou connectez Supabase.");
   }
-  if (BatproCloud.isConfigured()) {
+  if (BatproCloud.isConfigured() && BatproCloud.isAuthenticated()) {
     const payload = changedChantier ? BatproCloud.mapChantierToDb(changedChantier) : chantiers.map(c => BatproCloud.mapChantierToDb(c));
     BatproCloud.upsert('chantiers', payload);
   }
@@ -528,7 +695,7 @@ function saveChantiersState(changedChantier = null) {
 
 function saveContractsState(changedContract = null, deletedId = null) {
   localStorage.setItem('batpro_contracts', JSON.stringify(contracts));
-  if (BatproCloud.isConfigured()) {
+  if (BatproCloud.isConfigured() && BatproCloud.isAuthenticated()) {
     if (deletedId) {
       BatproCloud.remove('contracts', deletedId);
     } else if (changedContract) {
@@ -538,41 +705,64 @@ function saveContractsState(changedContract = null, deletedId = null) {
 }
 
 function updateCloudStatusUI() {
-  const badges = [document.getElementById('cloudStatusBadge'), document.getElementById('configCloudStateText')];
+  const badge = document.getElementById('cloudStatusBadge');
+  const configText = document.getElementById('configCloudStateText');
+  const authBtn = document.getElementById('headerAuthBtn');
+  const banner = document.getElementById('cloudNoticeBanner');
   const configured = BatproCloud.isConfigured();
+  const authed = BatproCloud.isAuthenticated();
   const online = navigator.onLine;
+  const user = BatproCloud.getCurrentUser();
 
-  if (badges[0]) {
+  if (badge) {
     if (configured && online) {
-      badges[0].className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 cursor-pointer';
-      badges[0].innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Actif';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${authed ? 'En ligne (Connecté)' : 'Base en ligne'}`;
     } else if (configured && !online) {
-      badges[0].className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 cursor-pointer';
-      badges[0].innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Cloud (Hors-ligne)';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5 cursor-pointer';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Hors-ligne';
     } else {
-      badges[0].className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600 flex items-center gap-1 cursor-pointer hover:bg-slate-700';
-      badges[0].innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Mode Local';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5 cursor-pointer hover:bg-amber-100 transition';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Aperçu local';
     }
   }
-  if (badges[1]) {
-    badges[1].textContent = configured
-      ? "🟢 Connecté à Supabase (Synchronisation multi-appareils active)"
-      : "🟡 Mode local sur cet appareil uniquement (Connectez Supabase pour synchroniser propriétaire & diaspora)";
+
+  if (banner) {
+    if (configured) {
+      banner.classList.add('hidden');
+    } else {
+      banner.classList.remove('hidden');
+    }
+  }
+
+  if (authBtn) {
+    if (authed && user?.email) {
+      authBtn.innerHTML = `<i class="fa-solid fa-user-check text-emerald-600"></i> <span class="hidden sm:inline max-w-[110px] truncate">${escapeHtml(user.email.split('@')[0])}</span>`;
+      authBtn.title = `Connecté : ${user.email}`;
+    } else {
+      authBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-slate-600"></i> <span class="hidden sm:inline">Connexion</span>`;
+      authBtn.title = "Connexion Chef de Chantier / Artisan";
+    }
+  }
+
+  if (configText) {
+    configText.textContent = configured
+      ? "🟢 Connecté à Supabase (base partagée en ligne active)."
+      : "🟡 Base Supabase non connectée : mode aperçu local uniquement (données non partagées entre visiteurs).";
   }
 }
 
 // ---------------------------------------------------------------------------
-// 4. SAUVEGARDE & PORTABILITÉ JSON (EXPORT / IMPORT SANS SERVEUR)
+// 4. SAUVEGARDE & PORTABILITÉ JSON
 // ---------------------------------------------------------------------------
 function exportAppDataJson() {
   const backup = {
     app: 'Batpro Senegal',
     version: APP_VERSION,
     exportedAt: new Date().toISOString(),
-    workers,
+    workers: workers.filter(w => !w.isSample),
     chantiers,
-    contracts,
-    cleaningBookings
+    contracts
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -602,33 +792,14 @@ function importAppDataJson(event) {
         contracts = data.contracts;
         localStorage.setItem('batpro_contracts', JSON.stringify(contracts));
       }
-      if (Array.isArray(data.cleaningBookings)) {
-        cleaningBookings = data.cleaningBookings;
-        localStorage.setItem('batpro_cleaning_bookings', JSON.stringify(cleaningBookings));
-      }
       renderWorkers();
       renderChantiers();
       renderContrats();
       updateGlobalFlashStats();
-      alert("✅ Sauvegarde importée et restaurée avec succès !");
+      alert("✅ Sauvegarde importée avec succès !");
     } catch {
       alert("❌ Fichier de sauvegarde JSON invalide.");
     }
   };
   reader.readAsText(file);
-}
-
-function resetDemoData() {
-  if (!confirm("⚠️ Voulez-vous restaurer les données de démonstration initiales ? Vos ajouts locaux non exportés seront remplacés.")) return;
-  workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
-  chantiers = JSON.parse(JSON.stringify(DEFAULT_CHANTIERS));
-  contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
-  localStorage.setItem('batpro_workers', JSON.stringify(workers));
-  localStorage.setItem('batpro_chantiers', JSON.stringify(chantiers));
-  localStorage.setItem('batpro_contracts', JSON.stringify(contracts));
-  renderWorkers();
-  renderChantiers();
-  renderContrats();
-  updateGlobalFlashStats();
-  alert("✅ Données de démonstration réinitialisées.");
 }

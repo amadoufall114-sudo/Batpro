@@ -1,62 +1,47 @@
-# 🇸🇳 Batpro Sénégal - BTP, Suivi Sécurisé & Dane sa Doole
+# 🇸🇳 Batpro Sénégal — Gestion de Chantiers & Artisans BTP
 
-**Batpro** est l'application complète de gestion de chantiers, de suivi sécurisé temps réel pour propriétaires/diaspora, de pointage avec paie ouvrière, de stocks matériaux, de contrats BTP, de nettoyage professionnel et de recrutement direct au Sénégal.
+**Batpro** est une application web PWA de mise en relation directe avec les artisans du BTP (« Dane sa Doole »), de gestion de chantiers (pointage, paie ouvrière, stocks matériaux, journal photo), de suivi client à distance et de génération de devis & contrats.
 
 ---
 
-## 🗂️ Architecture Modulaire du Projet
+## 🗂️ Architecture du Projet
 
 ```text
 Batpro/
-├── index.html                        # Interface HTML sémantique & Modales PWA
-├── manifest.json                     # Manifeste PWA autonome (icônes locales)
-├── sw.js                             # Service Worker (Offline-first assets + CDN cache)
+├── index.html                        # Interface épurée (4 espaces) & Modales sécurisées
+├── manifest.json                     # Manifeste PWA autonome
+├── sw.js                             # Service Worker (Offline-first)
 ├── css/
-│   └── styles.css                    # Styles personnalisés, fallback offline & impression A4 PDF
+│   └── styles.css                    # Design clair haute lisibilité & impression PDF A4
 ├── assets/
-│   ├── icon.svg                      # Icône vectorielle locale Batpro Sénégal
-│   ├── icon-192.png                  # Icône PWA 192x192 locale
-│   └── icon-512.png                  # Icône PWA 512x512 locale
+│   ├── icon.svg, icon-192.png, icon-512.png
+│   └── workers/w1.jpg ... w8.jpg     # Portraits locaux artisans
 ├── js/
-│   ├── config.js                     # Catalogues Sénégal, données initiales & protection XSS (escapeHtml)
-│   ├── storage-sync.js               # Compression Canvas, IndexedDB Médias, Sync Supabase & Backup JSON
-│   ├── app-workers.js                # Bourse des ouvriers ("Dane sa Doole") & disponibilité
-│   ├── app-chantiers.js              # Chantiers, Dashboard Flash, Pointage, Stocks, Journal & Portail Proprio
-│   └── app-services.js               # Nettoyage pro, Contrats Option 2, IA/Vision, Devis, PRO & Paramètres
+│   ├── cloud-config.js               # Configuration publique Supabase & paiements (production)
+│   ├── config.js                     # Sécurité (escapeHtml, sanitizeUrl, codes haute entropie)
+│   ├── storage-sync.js               # Compression Canvas, IndexedDB, Auth & Sync Supabase RLS
+│   ├── app-workers.js                # Annuaire ouvriers & publication de fiche
+│   ├── app-chantiers.js              # Chantiers, pointage, stocks, journal & Portail Client
+│   └── app-services.js               # Batpro PRO (Wave/OM/Stripe), Devis, IA & Contrats
 └── supabase/
-    ├── schema.sql                    # Script SQL complet (Tables PostgreSQL, RLS, Storage & RPC)
+    ├── schema.sql                    # PostgreSQL avec RLS strict, Auth & RPC sécurisés
     └── functions/
-        └── verify-payment/index.ts   # Edge Function de vérification PayDunya / Wave / Orange Money
+        └── verify-payment/index.ts   # Edge Function PayDunya (Wave/OM) + Stripe Checkout
 ```
 
 ---
 
-## 🚀 Comment lancer et tester l'application ?
+## 🔐 Mise en Production Sécurisée (Base Partagée en Ligne)
 
-### Mode Local Direct (Zéro installation)
-1. Allez dans `c:\Users\Utilisateur\Desktop\amadoufall\Batpro` (ou `Desktop\WorkandProgress\Batpro`).
-2. Double-cliquez sur **`index.html`** pour l'ouvrir dans Chrome, Edge, Safari ou Firefox.
-3. Toutes les fonctionnalités marchent hors-ligne grâce à `localStorage` + `IndexedDB` (stockage optimisé des photos compressées sans saturer la limite de 5 Mo).
+### 1. Configurer Supabase (Indispensable pour le partage entre visiteurs)
+1. Créez un projet sur [Supabase](https://supabase.com).
+2. Exécutez `supabase/schema.sql` dans l'éditeur SQL de Supabase (active le **Row Level Security** strict : les chantiers et contrats sont isolés par compte utilisateur, les abonnements ne sont lisibles que côté serveur, et l'accès client passe par le RPC `get_chantier_by_client_code`).
+3. Dans **Authentication → Providers**, activez **Email** (afin que chaque chef de chantier crée son compte privé).
+4. Renseignez votre `SUPABASE_URL` et votre clé publique `SUPABASE_ANON_KEY` dans [`js/cloud-config.js`](js/cloud-config.js) puis poussez sur GitHub : tous vos visiteurs partageront automatiquement la vraie base en ligne.
 
-### Passage en Mode Cloud Temps Réel (Propriétaires & Diaspora)
-1. Créez un projet gratuit sur [Supabase](https://supabase.com).
-2. Copiez-collez et exécutez le fichier `supabase/schema.sql` dans l'éditeur SQL de Supabase.
-3. Dans Batpro, cliquez sur ⚙️ **Paramètres** (ou sur le badge `Mode Local` en haut de l'écran) et saisissez votre **URL Supabase** + **Anon Key**, puis cliquez sur **Tester & Synchroniser**.
-4. Désormais, chaque photo (compressée automatiquement), pointage, stock ou contrat saisi sur le chantier est consultable en direct par le propriétaire via son code secret (`ALMADIES-7782`, etc.).
-
-### Encaissement Réel Wave / Orange Money & Stripe (Batpro PRO)
-1. **Via liens directs (zéro serveur)** : dans ⚙️ **Paramètres → Liens Paiement Directs**, renseignez vos liens **Stripe Payment Link** (`https://buy.stripe.com/...`), **Wave Business** et/ou **Orange Money**.
-2. **Via serveur vérifié (PayDunya + Stripe Checkout)** : déployez `supabase/functions/verify-payment/index.ts` avec vos clés **PayDunya** (`PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_TOKEN`) pour Wave/OM et/ou **Stripe** (`STRIPE_SECRET_KEY`) pour les cartes bancaires diaspora, puis renseignez l'URL dans ⚙️ **Paramètres → Endpoint Paiement**.
-3. Sans serveur connecté, un bouton **Mode Démo Local** clairement identifié permet de tester les options PRO sur l'appareil.
-
----
-
-## 🌟 Modules Inclus
-1. **👷 Bourse des Ouvriers (« Dane sa Doole »)** — Recherche, filtres métier/zone, fiches avec avatar compressé, WhatsApp 1-clic.
-2. **📋 Tableau de Bord Flash & Pointage Avancé** — Accès rapide permanent, compteurs jours/demi-journées/absences/acomptes, fiches de paie WhatsApp & liens Wave.
-3. **📦 Gestion des Stocks & Matériaux** — Ciment, fer HA8/HA10/HA12, sable, gravier, briques, alertes seuil critique et bon de commande WhatsApp quincaillerie.
-4. **🔐 Espace Propriétaire / Diaspora Certifié** — Accès sécurisé par code chantier, lecture temps réel Cloud ou locale, photos horodatées et transparence budget/stocks.
-5. **📄 Contrats & Accords de Tâcheronnage Express (Option 2)** — 3 modèles adaptés au Sénégal, échéancier par phase, pénalités, garantie malfaçons, impression PDF A4 et partage WhatsApp.
-6. **🧼 Nettoyage Fin de Chantier, Canapés, Voitures & Tapis** — Calculateur dynamique en FCFA, devis proforma imprimable et réservation WhatsApp.
-7. **🤖 Assistant IA BTP & Scan Reçus** — Calculateur matériaux + Devis chiffré + Analyse photo de reçus avec Google Gemini Flash.
-8. **💾 Sauvegarde Portable (.json)** — Exportation et importation complète des données d'un téléphone à un autre.
+### 2. Encaissements Réels Batpro PRO (Wave / Orange Money & Stripe)
+1. Déployez `supabase/functions/verify-payment/index.ts` avec vos clés secrètes dans les variables d'environnement Supabase :
+   - **Wave & Orange Money (PayDunya)** : `PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_TOKEN`
+   - **Cartes Bancaires / Diaspora (Stripe)** : `STRIPE_SECRET_KEY`
+2. Renseignez l'URL de la fonction dans `js/cloud-config.js` (`PAYMENT_ENDPOINT`).
+3. Tous les paiements sont validés exclusivement côté serveur (aucun contournement local en production).

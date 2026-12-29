@@ -1,5 +1,5 @@
-// Service Worker pour Batpro Sénégal PWA (Offline-First pour Assets Locaux & Cache CDN)
-const CACHE_NAME = 'batpro-senegal-v11';
+// Service Worker pour Batpro Sénégal PWA (Offline-First pour Assets Locaux)
+const CACHE_NAME = 'batpro-senegal-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './assets/workers/w6.jpg',
   './assets/workers/w7.jpg',
   './assets/workers/w8.jpg',
+  './js/cloud-config.js',
   './js/config.js',
   './js/storage-sync.js',
   './js/app-workers.js',
@@ -49,8 +50,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Ne jamais cacher les appels API Cloud Supabase ou Gemini
-  if (url.hostname.includes('supabase.co') || url.hostname.includes('googleapis.com')) {
+  // Ne jamais cacher les appels API Cloud Supabase, Gemini, Stripe ou PayDunya
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('stripe.com') ||
+    url.hostname.includes('paydunya.com')
+  ) {
     return;
   }
 
